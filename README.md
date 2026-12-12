@@ -65,4 +65,4 @@ From `backend/`, install `requirements-dev.txt` and run `.venv/Scripts/python -m
 
 ## Deployment
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for the Render Blueprint, SQLite persistent disk, estimated costs, and manual deployment steps.
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the free Render Blueprint and manual deployment steps, including the SQLite data limitations of free hosting.
