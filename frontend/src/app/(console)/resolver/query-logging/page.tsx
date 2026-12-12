@@ -1,5 +1,5 @@
-import { ResourceSectionPage } from "@/components/console/ResourceSectionPage";
+import { ComingSoonPage } from "@/components/console/ComingSoonPage";
 
-export default function ResourceRoute() {
-  return <ResourceSectionPage section="queryLogging" />;
+export default function QueryLoggingRoute() {
+  return <ComingSoonPage title="Resolver query logging" />;
 }

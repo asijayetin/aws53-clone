@@ -1,5 +1,5 @@
-import { ResourceSectionPage } from "@/components/console/ResourceSectionPage";
+import { ComingSoonPage } from "@/components/console/ComingSoonPage";
 
 export default function OutpostsRoute() {
-  return <ResourceSectionPage section="outposts" />;
+  return <ComingSoonPage title="Resolver Outposts" />;
 }

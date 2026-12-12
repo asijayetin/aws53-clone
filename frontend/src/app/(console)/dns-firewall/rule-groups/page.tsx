@@ -1,5 +1,5 @@
-import { ResourceSectionPage } from "@/components/console/ResourceSectionPage";
+import { ComingSoonPage } from "@/components/console/ComingSoonPage";
 
-export default function ResourceRoute() {
-  return <ResourceSectionPage section="firewall" />;
+export default function DnsFirewallRuleGroupsRoute() {
+  return <ComingSoonPage title="DNS Firewall rule groups" />;
 }
