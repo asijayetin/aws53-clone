@@ -17,7 +17,7 @@ export function Breadcrumbs({ pathname }: { pathname: string }) {
       <Link href="/dashboard">Route 53</Link>
       {renderedSegments.map((segment, index) => {
         const href = `/${segments.slice(0, index + 1).join("/")}`;
-        const label = labels[segment] ?? (segments[0] === "hosted-zones" && index > 0 ? "Hosted zone details" : segment);
+        const label = labels[segment] ?? (segment === "new" && segments.includes("records") ? "Create record" : segment === "new" ? "Create hosted zone" : segments[0] === "hosted-zones" && index > 0 ? "Hosted zone details" : segment);
         const isLast = index === renderedSegments.length - 1;
         return (
           <span className="breadcrumb-segment" key={href}>

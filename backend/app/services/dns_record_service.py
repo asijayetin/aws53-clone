@@ -90,7 +90,7 @@ class DnsRecordService:
         self._commit()
         return len(records)
 
-    def import_records(self, zone_id: str, payloads: list[DnsRecordCreate]) -> list[DnsRecordRead]:
+    def create_many(self, zone_id: str, payloads: list[DnsRecordCreate]) -> list[DnsRecordRead]:
         zone = self._get_zone(zone_id)
         staged: dict[tuple[str, DnsRecordType], DnsRecord] = {}
         by_name: dict[str, set[DnsRecordType]] = {}
@@ -101,7 +101,7 @@ class DnsRecordService:
             )
             key = (name, record_type)
             if key in staged:
-                raise DuplicateResourceError("The import contains duplicate record sets")
+                raise DuplicateResourceError("The request contains duplicate record sets")
             staged_types = by_name.setdefault(name, set())
             if record_type == DnsRecordType.CNAME and staged_types:
                 raise DomainValidationError("A CNAME record cannot coexist with another record type at the same name")
@@ -123,8 +123,11 @@ class DnsRecordService:
             self.db.commit()
         except IntegrityError as exc:
             self.db.rollback()
-            raise DuplicateResourceError("The import conflicts with an existing DNS record set") from exc
+            raise DuplicateResourceError("The request conflicts with an existing DNS record set") from exc
         return [DnsRecordRead.model_validate(record) for record in staged.values()]
+
+    def import_records(self, zone_id: str, payloads: list[DnsRecordCreate]) -> list[DnsRecordRead]:
+        return self.create_many(zone_id, payloads)
 
     def _validated_fields(
         self,

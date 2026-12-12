@@ -10,9 +10,10 @@ interface ModalProps {
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
+  variant?: "dialog" | "side-panel";
 }
 
-export function Modal({ open, title, description, onClose, children, footer }: ModalProps) {
+export function Modal({ open, title, description, onClose, children, footer, variant = "dialog" }: ModalProps) {
   const dialogRef = useRef<HTMLElement>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -60,12 +61,12 @@ export function Modal({ open, title, description, onClose, children, footer }: M
   if (!open) return null;
 
   return (
-    <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <div className={`modal-backdrop${variant === "side-panel" ? " modal-side-backdrop" : ""}`} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <section
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         aria-modal="true"
-        className="modal-dialog"
+        className={`modal-dialog${variant === "side-panel" ? " modal-side-dialog" : ""}`}
         ref={dialogRef}
         role="dialog"
         tabIndex={-1}

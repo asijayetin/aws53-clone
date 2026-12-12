@@ -23,6 +23,13 @@ export function createDnsRecord(zoneId: string, input: DnsRecordInput): Promise<
   return apiRequest<DnsRecord>(`/hosted-zones/${encodeURIComponent(zoneId)}/records`, { method: "POST", body: JSON.stringify(input) });
 }
 
+export function createDnsRecords(zoneId: string, records: DnsRecordInput[]): Promise<DnsRecord[]> {
+  return apiRequest<DnsRecord[]>(`/hosted-zones/${encodeURIComponent(zoneId)}/records/bulk`, {
+    method: "POST",
+    body: JSON.stringify({ records }),
+  });
+}
+
 export function updateDnsRecord(zoneId: string, id: string, input: DnsRecordInput): Promise<DnsRecord> {
   return apiRequest<DnsRecord>(`/hosted-zones/${encodeURIComponent(zoneId)}/records/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(input) });
 }

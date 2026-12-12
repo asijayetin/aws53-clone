@@ -6,9 +6,9 @@ const navigationGroups: Array<{ label: string; items: NavigationItem[] }> = [
   { label: "Route 53", items: [
     { label: "Dashboard", href: "/dashboard", icon: "dashboard" },
     { label: "Hosted zones", href: "/hosted-zones", icon: "zones" },
-    { label: "Traffic policies", href: "/traffic-policies", icon: "policies" },
     { label: "Health checks", href: "/health-checks", icon: "health" },
   ] },
+  { label: "Traffic flow", items: [{ label: "Traffic policies", href: "/traffic-policies", icon: "policies" }] },
   { label: "Resolver", items: [{ label: "Resolver", href: "/resolver", icon: "resolver" }] },
   { label: "Profiles", items: [{ label: "Profiles", href: "/profiles", icon: "profiles" }] },
 ];

@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from app.core.security import require_authenticated_session
 from app.db.dependencies import get_db
 from app.schemas.common import BulkDeleteRequest, BulkDeleteResponse, PageResponse
-from app.schemas.dns_record import BindImportRequest, DnsRecordCreate, DnsRecordRead, DnsRecordUpdate
+from app.schemas.dns_record import BindImportRequest, BulkDnsRecordCreate, DnsRecordCreate, DnsRecordRead, DnsRecordUpdate
 from app.services.bind_zone import parse_bind_zone
 from app.services.dns_record_service import DnsRecordService
 
@@ -27,6 +27,11 @@ def import_bind_records(zone_id: str, payload: BindImportRequest, db: Session = 
     zone = service._get_zone(zone_id)
     parsed = parse_bind_zone(payload.contents, zone.name)
     return service.import_records(zone_id, parsed)
+
+
+@router.post("/bulk", response_model=list[DnsRecordRead], status_code=status.HTTP_201_CREATED)
+def create_dns_records(zone_id: str, payload: BulkDnsRecordCreate, db: Session = Depends(get_db)):
+    return DnsRecordService(db).create_many(zone_id, payload.records)
 
 
 @router.get("", response_model=PageResponse[DnsRecordRead])

@@ -87,3 +87,7 @@ class DnsRecordRead(DatabaseModel):
 
 class BindImportRequest(DatabaseModel):
     contents: str = Field(min_length=1, max_length=1_000_000)
+
+
+class BulkDnsRecordCreate(DatabaseModel):
+    records: list[DnsRecordCreate] = Field(min_length=1, max_length=100)

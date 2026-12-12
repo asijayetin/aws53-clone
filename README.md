@@ -52,6 +52,7 @@ The SQLite file is created at `backend/data/route53.db` by the migration command
 - `POST /api/auth/login`, `POST /api/auth/logout`, and `GET /api/auth/session` manage a signed, HTTP-only session cookie. Default mock credentials are `demo` / `demo`; override them with `DEMO_USERNAME` and `DEMO_PASSWORD`.
 - Authenticated `/api/hosted-zones` routes provide list/search/pagination and CRUD.
 - Authenticated `/api/hosted-zones/{zone_id}/records` routes provide list/search/pagination and CRUD for A, AAAA, CNAME, TXT, MX, NS, PTR, SRV, and CAA.
+- Authenticated `POST /api/hosted-zones/{zone_id}/records/bulk` validates and creates multiple record sets in one transaction for the Route 53 quick-create workflow.
 - Authenticated `POST /api/hosted-zones/{zone_id}/records/import-bind` imports supported records from a BIND zone file, skipping zone metadata and unsupported record types.
 - Authenticated `GET /api/hosted-zones/{zone_id}/export?format=json|bind` downloads a hosted zone and its records as JSON or a BIND zone file.
 - Authenticated bulk-delete endpoints remove up to 1,000 selected zones or records atomically.

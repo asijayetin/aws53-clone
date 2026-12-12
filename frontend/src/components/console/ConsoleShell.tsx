@@ -71,7 +71,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
           {authState === "unavailable" ? <button className="secondary-button" onClick={() => { setAuthState("checking"); void getSession().then((session) => session.authenticated ? setAuthState("authenticated") : router.replace("/login" )).catch(() => setAuthState("unavailable")); }}>Retry</button> : null}
         </main>
       ) : <div className="console-app">
-        <AppHeader onMenuClick={toggleNavigation} />
+        <AppHeader onMenuClick={toggleNavigation} onHelpClick={() => setShortcutsOpen(true)} />
         <div className={`console-body${desktopSidebarCollapsed ? " sidebar-collapsed" : ""}`}>
           <Sidebar pathname={pathname} open={mobileSidebarOpen} onNavigate={() => setMobileSidebarOpen(false)} />
           <main className="console-main">
@@ -79,7 +79,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
             <div className="console-content">{children}</div>
           </main>
         </div>
-        <footer className="console-footer"><span>AWS Route 53 Clone · Local development</span><span>Route 53 · Global service</span></footer>
+        <footer className="console-footer"><span>AWS Route 53 Clone · Mock account</span><span>Route 53 · Global service</span></footer>
       </div>}
       <Modal open={shortcutsOpen} title="Keyboard shortcuts" description="Use these shortcuts anywhere in the console, except while typing in a field." onClose={() => setShortcutsOpen(false)} footer={<button className="secondary-button" type="button" onClick={() => setShortcutsOpen(false)}>Close</button>}>
         <dl className="shortcut-list"><dt><kbd>/</kbd></dt><dd>Focus console search</dd><dt><kbd>G</kbd>, then <kbd>Z</kbd></dt><dd>Open hosted zones</dd><dt><kbd>?</kbd></dt><dd>Show keyboard shortcuts</dd><dt><kbd>Esc</kbd></dt><dd>Close this dialog</dd></dl>

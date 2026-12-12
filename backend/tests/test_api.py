@@ -234,6 +234,25 @@ def test_bulk_delete_is_atomic_for_zones_and_records(logged_in_client):
     assert client.get("/api/hosted-zones").json()["total"] == 0
 
 
+def test_bulk_create_records_saves_together_and_rolls_back_conflicts(logged_in_client):
+    client = logged_in_client
+    zone = create_zone(client)
+    records_url = f"/api/hosted-zones/{zone['id']}/records/bulk"
+    created = client.post(records_url, json={"records": [
+        {"name": "www", "type": "A", "ttl": 300, "values": [{"value": "192.0.2.10"}]},
+        {"name": "mail", "type": "MX", "ttl": 300, "values": [{"priority": 10, "exchange": "mail.example.com"}]},
+    ]})
+    assert created.status_code == 201, created.text
+    assert len(created.json()) == 2
+
+    conflict = client.post(records_url, json={"records": [
+        {"name": "api", "type": "A", "ttl": 300, "values": [{"value": "192.0.2.11"}]},
+        {"name": "api", "type": "CNAME", "ttl": 300, "values": [{"value": "target.example.net"}]},
+    ]})
+    assert conflict.status_code == 422
+    assert client.get(f"/api/hosted-zones/{zone['id']}/records").json()["total"] == 2
+
+
 def test_demo_seed_only_populates_an_empty_database(client):
     with client.app.state.test_session_factory() as db:
         assert seed_demo_data_if_empty(db) is True
