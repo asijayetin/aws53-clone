@@ -34,6 +34,7 @@ export function AppHeader({ onMenuClick, onHelpClick }: { onMenuClick: () => voi
   const [serviceSearch, setServiceSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<HeaderMenu>(null);
+  const [signingOut, setSigningOut] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
 
   const searchResults = serviceSearch.trim()
@@ -81,6 +82,21 @@ export function AppHeader({ onMenuClick, onHelpClick }: { onMenuClick: () => voi
   }, []);
 
   const toggleMenu = (menu: HeaderMenu) => setOpenMenu((current) => (current === menu ? null : menu));
+
+  async function handleSignOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    setOpenMenu(null);
+    try {
+      await logout();
+      router.replace("/login");
+      router.refresh();
+    } catch {
+      notify({ title: "Could not sign out", message: "The backend did not end the session. Check the connection and try again.", tone: "error" });
+    } finally {
+      setSigningOut(false);
+    }
+  }
 
   return (
     <header className="console-header" ref={headerRef}>
@@ -328,23 +344,13 @@ export function AppHeader({ onMenuClick, onHelpClick }: { onMenuClick: () => voi
                 <span>API: {apiState === "connected" ? "Connected" : apiState === "checking" ? "Connecting…" : "Unavailable"}</span>
               </div>
             </div>
-            <button
-              className="header-popover-item"
-              type="button"
-              onClick={async () => {
-                setOpenMenu(null);
-                try {
-                  await logout();
-                } finally {
-                  router.replace("/login");
-                }
-              }}
-            >
-              <span>Sign out</span>
-            </button>
           </div>
         ) : null}
       </div>
+
+      <button className="header-signout-button" type="button" onClick={() => void handleSignOut()} disabled={signingOut}>
+        {signingOut ? "Signing out…" : "Sign out"}
+      </button>
     </header>
   );
 }
