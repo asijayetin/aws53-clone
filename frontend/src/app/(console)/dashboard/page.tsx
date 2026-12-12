@@ -22,11 +22,17 @@ export default function DashboardPage() {
 
   return <>
     <PageHeader title="Route 53 dashboard" description="Monitor your hosted zones and DNS records, and open the tools you use most." />
-    <section className="dashboard-stat-grid" aria-label="Route 53 resource totals">
-      <article className="console-panel dashboard-stat"><span>Hosted zones</span><strong>{loading ? "—" : zones.length.toLocaleString()}</strong><Link href="/hosted-zones">View hosted zones</Link></article>
-      <article className="console-panel dashboard-stat"><span>DNS records</span><strong>{loading ? "—" : recordCount.toLocaleString()}</strong><Link href="/hosted-zones">Manage DNS records</Link></article>
-      <article className="console-panel dashboard-stat"><span>Public zones</span><strong>{loading ? "—" : zones.filter((zone) => zone.zone_type === "public").length.toLocaleString()}</strong><span className="dashboard-stat-note">Across this mock account</span></article>
-      <article className="console-panel dashboard-stat"><span>Private zones</span><strong>{loading ? "—" : zones.filter((zone) => zone.zone_type === "private").length.toLocaleString()}</strong><span className="dashboard-stat-note">Across this mock account</span></article>
+    <section className="dashboard-feature-grid" aria-label="Route 53 service overview">
+      <article className="console-panel dashboard-feature-card"><h2>DNS management</h2><strong>{loading ? "—" : zones.length.toLocaleString()}</strong><Link href="/hosted-zones">Hosted zones</Link><span className="dashboard-feature-description">Create hosted zones and manage DNS records for your domains.</span><Link className="secondary-button" href="/hosted-zones">View hosted zones</Link></article>
+      <article className="console-panel dashboard-feature-card"><h2>Traffic management</h2><strong>0</strong><Link href="/traffic-policies/policy-records">Policy records</Link><span className="dashboard-feature-description">Review traffic policies and policy records in this mock account.</span><Link className="secondary-button" href="/traffic-policies">View traffic policies</Link></article>
+      <article className="console-panel dashboard-feature-card"><h2>Availability monitoring</h2><span className="dashboard-feature-description">Health checks monitor endpoints and help route queries to healthy resources.</span><Link className="secondary-button" href="/health-checks">View health checks</Link></article>
+      <article className="console-panel dashboard-feature-card"><h2>Domain registration</h2><span className="dashboard-feature-description">Review registered domains and pending registration requests.</span><Link className="secondary-button" href="/domains/registered">View registered domains</Link></article>
+      <article className="console-panel dashboard-feature-card"><h2>Readiness check</h2><strong>0</strong><Link href="/health-checks">Readiness checks</Link><span className="dashboard-feature-description">Readiness checks are shown as a mock section for this assignment.</span></article>
+      <article className="console-panel dashboard-feature-card"><h2>Routing control</h2><strong>0</strong><Link href="/traffic-policies">Control panels</Link><span className="dashboard-feature-description">Routing control resources are not configured in the sample account.</span></article>
+    </section>
+
+    <section className="dashboard-quick-counts" aria-label="DNS resource counts">
+      <span>{loading ? "—" : recordCount.toLocaleString()} DNS records</span><span>{loading ? "—" : zones.filter((zone) => zone.zone_type === "public").length.toLocaleString()} public zones</span><span>{loading ? "—" : zones.filter((zone) => zone.zone_type === "private").length.toLocaleString()} private zones</span>
     </section>
 
     {error ? <div className="inline-error" role="alert"><strong>Could not load dashboard resources</strong><p>{error}</p><button className="secondary-button" type="button" onClick={() => window.location.reload()}>Retry</button></div> : null}

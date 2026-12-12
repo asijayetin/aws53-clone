@@ -1,5 +1,5 @@
-import { ComingSoonPage } from "@/components/console/ComingSoonPage";
+import { ResourceSectionPage } from "@/components/console/ResourceSectionPage";
 
-export default function ProfilesPage() {
-  return <ComingSoonPage title="Profiles" />;
+export default function ResourceRoute() {
+  return <ResourceSectionPage section="profiles" />;
 }

@@ -1,5 +1,5 @@
-import { ComingSoonPage } from "@/components/console/ComingSoonPage";
+import { HealthChecksPage } from "@/components/console/ResourceSectionPage";
 
-export default function HealthChecksPage() {
-  return <ComingSoonPage title="Health checks" />;
+export default function HealthChecksRoute() {
+  return <HealthChecksPage />;
 }

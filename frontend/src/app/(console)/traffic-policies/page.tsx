@@ -1,5 +1,5 @@
-import { ComingSoonPage } from "@/components/console/ComingSoonPage";
+import { ResourceSectionPage } from "@/components/console/ResourceSectionPage";
 
-export default function TrafficPoliciesPage() {
-  return <ComingSoonPage title="Traffic policies" />;
+export default function ResourceRoute() {
+  return <ResourceSectionPage section="policies" />;
 }
