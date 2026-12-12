@@ -13,12 +13,16 @@ Copy-Item backend/.env.example backend/.env
 Copy-Item frontend/.env.example frontend/.env.local
 python -m venv backend/.venv
 backend/.venv/Scripts/python -m pip install -r backend/requirements.txt
+python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
+
+Copy the generated random value into `SESSION_SECRET` in `backend/.env`.
 
 Start the backend in one terminal:
 
 ```powershell
 Set-Location backend
+.venv/Scripts/alembic upgrade head
 .venv/Scripts/python -m uvicorn app.main:app --reload
 ```
 
@@ -32,19 +36,29 @@ npm run dev
 
 Open `http://localhost:3000`. The landing page reports whether the API and SQLite connection are available.
 
-The SQLite file is created at `backend/data/route53.db` when the API health endpoint is first called. Set `DATABASE_URL` to change its location.
+The SQLite file is created at `backend/data/route53.db` by the migration command. Set `DATABASE_URL` to change its location. Use `SESSION_HTTPS_ONLY=true` when serving the app over HTTPS.
 
 ## Architecture
 
 - `frontend/` contains the Next.js App Router application and a centralized API client.
-- `backend/app/api/` contains HTTP routes; `core/` owns environment configuration; `db/` owns SQLAlchemy engine and session setup.
-- Hosted-zone and DNS-record models, schemas, repositories, and services will be added in their implementation phases.
+- `backend/app/api/` contains HTTP routes; `core/` owns environment configuration, auth checks, and domain errors; `db/` owns SQLAlchemy engine and session setup.
+- SQLAlchemy models and repositories are in `models/` and `repositories/`; Pydantic request/response schemas are in `schemas/`; business rules are in `services/`.
+- Alembic migrations live in `backend/migrations/`. SQLite enforces foreign keys, and deleting a zone cascades to its records.
 
 ## Current API
 
 - `GET /api/healthz` checks that FastAPI can execute a query through the configured SQLite connection.
+- `POST /api/auth/login`, `POST /api/auth/logout`, and `GET /api/auth/session` manage a signed, HTTP-only session cookie. Default mock credentials are `demo` / `demo`; override them with `DEMO_USERNAME` and `DEMO_PASSWORD`.
+- Authenticated `/api/hosted-zones` routes provide list/search/pagination and CRUD.
+- Authenticated `/api/hosted-zones/{zone_id}/records` routes provide list/search/pagination and CRUD for A, AAAA, CNAME, TXT, MX, NS, PTR, SRV, and CAA.
 - `GET /docs` exposes interactive OpenAPI documentation during local development.
 
-## Database schema and API overview
+## Database schema
 
-The planned schema has `hosted_zones` and `dns_records`, with a one-to-many relationship and cascading record deletion when a zone is removed. CRUD endpoints and final schema details will be documented as those phases are implemented.
+- `hosted_zones`: UUID primary key, normalized domain name, public/private zone type, optional description, and creation/update timestamps. Zone name and type are unique together.
+- `dns_records`: UUID primary key, hosted-zone foreign key, normalized record name, type, TTL, JSON resource values, and timestamps. A zone/name/type set is unique; TTL has a database constraint; deleting the parent zone cascades.
+- JSON values hold the type-specific fields (for example, MX priority/exchange or SRV priority/weight/port/target). The API validates field structure, addresses, targets, TTL, zone boundaries, CNAME rules, and duplicate sets.
+
+## Backend tests
+
+From `backend/`, install `requirements-dev.txt` and run `.venv/Scripts/python -m pytest -q`.
