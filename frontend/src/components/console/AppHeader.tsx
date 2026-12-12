@@ -199,7 +199,7 @@ export function AppHeader({ onMenuClick, onHelpClick }: { onMenuClick: () => voi
         <ConsoleIcon name="terminal" size={16} />
       </button>
 
-      <div className="header-dropdown-wrap">
+      <div className="header-dropdown-wrap header-mobile-hide">
         <button
           className="header-icon-btn"
           type="button"
@@ -232,7 +232,7 @@ export function AppHeader({ onMenuClick, onHelpClick }: { onMenuClick: () => voi
         ) : null}
       </div>
 
-      <div className="header-dropdown-wrap">
+      <div className="header-dropdown-wrap header-mobile-hide">
         <button
           className="header-icon-btn"
           type="button"
@@ -262,7 +262,7 @@ export function AppHeader({ onMenuClick, onHelpClick }: { onMenuClick: () => voi
         ) : null}
       </div>
 
-      <div className="header-dropdown-wrap">
+      <div className="header-dropdown-wrap header-mobile-hide">
         <button
           className="header-icon-btn"
           type="button"
@@ -292,9 +292,9 @@ export function AppHeader({ onMenuClick, onHelpClick }: { onMenuClick: () => voi
         ) : null}
       </div>
 
-      <span className="header-icon-divider" aria-hidden="true" />
+      <span className="header-icon-divider header-mobile-hide" aria-hidden="true" />
 
-      <div className="header-dropdown-wrap">
+      <div className="header-dropdown-wrap header-mobile-hide">
         <button
           className="header-select-btn"
           type="button"
@@ -316,9 +316,9 @@ export function AppHeader({ onMenuClick, onHelpClick }: { onMenuClick: () => voi
         ) : null}
       </div>
 
-      <span className="header-icon-divider" aria-hidden="true" />
+      <span className="header-icon-divider header-mobile-hide" aria-hidden="true" />
 
-      <div className="header-dropdown-wrap">
+      <div className="header-dropdown-wrap header-mobile-hide">
         <button
           className="header-select-btn"
           type="button"

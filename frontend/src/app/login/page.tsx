@@ -18,12 +18,12 @@ export default function LoginPage() {
     getSession().then((session) => { if (session.authenticated) router.replace("/dashboard"); }).catch(() => undefined);
   }, [router]);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function signInWith(credentials: { username: string; password: string }) {
+    if (busy) return;
     setError("");
     setBusy(true);
     try {
-      await login({ username, password });
+      await login(credentials);
       const next = new URLSearchParams(window.location.search).get("next");
       router.replace(next?.startsWith("/") && !next.startsWith("//") ? next : "/dashboard");
     } catch (cause) {
@@ -33,6 +33,11 @@ export default function LoginPage() {
           ? "Too many failed sign-in attempts. Wait a while, then try again."
           : "Could not reach the backend. Check that FastAPI is running and try again.");
     } finally { setBusy(false); }
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void signInWith({ username, password });
   }
 
   return (
@@ -50,7 +55,13 @@ export default function LoginPage() {
           <button className="primary-button signin-submit" type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
         </form>
         <div className="signin-divider"><span>OR</span></div>
-        <button className="signin-root-button" type="button" onClick={() => setError("Root user sign-in is not enabled in this mock assignment clone.")}>Sign in using root user email</button>
+        <button className="signin-root-button" type="button" onClick={() => void signInWith({ username: "demo", password: "demo" })} disabled={busy}>
+          {busy ? "Signing in…" : "Sign in with demo account"}
+        </button>
+        <p className="signin-demo-note">
+          Demo account for application review: username <strong>demo</strong>, password <strong>demo</strong>.
+          Click the button above to sign in automatically and explore the application.
+        </p>
       </section>
       <footer className="signin-footer">AWS Route 53 Clone · Mock sign-in for assignment use</footer>
     </main>
