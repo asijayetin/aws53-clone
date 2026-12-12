@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AppHeader } from "./AppHeader";
 import { Breadcrumbs } from "./Breadcrumbs";
@@ -13,12 +13,49 @@ import { ConsoleIcon } from "@/components/ui/ConsoleIcon";
 export function ConsoleShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [mobileSidebarState, setMobileSidebarState] = useState({ pathname, open: false });
+  const mobileSidebarOpen = mobileSidebarState.pathname === pathname && mobileSidebarState.open;
   const [desktopSidebarCollapsed, setDesktopSidebarCollapsed] = useState(false);
   const [authState, setAuthState] = useState<"checking" | "authenticated" | "unavailable">("checking");
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
   const lastShortcut = useRef<{ key: string; time: number }>({ key: "", time: 0 });
+
+  // Route changes invalidate the drawer's open state, including navigation
+  // from search, keyboard shortcuts, and browser history.
+  const setMobileSidebarOpen = useCallback((next: boolean | ((open: boolean) => boolean)) => {
+    setMobileSidebarState((current) => {
+      const currentOpen = current.pathname === pathname && current.open;
+      return {
+        pathname,
+        open: typeof next === "function" ? next(currentOpen) : next,
+      };
+    });
+  }, [pathname]);
+
+  // Close the drawer when the user interacts elsewhere in the console. Keep
+  // the navigation toggles exempt so their click can open or close the drawer.
+  useEffect(() => {
+    if (!mobileSidebarOpen) return;
+
+    function closeOnOutsideInteraction(event: PointerEvent) {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest(".console-sidebar, .header-menu-button, .subbar-nav-toggle, .subbar-icon-btn[aria-label='Toggle navigation panel']")) return;
+      setMobileSidebarOpen(false);
+    }
+
+    function closeOnDesktopResize() {
+      if (!window.matchMedia("(max-width: 960px)").matches) setMobileSidebarOpen(false);
+    }
+
+    document.addEventListener("pointerdown", closeOnOutsideInteraction);
+    window.addEventListener("resize", closeOnDesktopResize);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideInteraction);
+      window.removeEventListener("resize", closeOnDesktopResize);
+    };
+  }, [mobileSidebarOpen, setMobileSidebarOpen]);
 
   useEffect(() => {
     let active = true;
@@ -40,6 +77,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
     if (authState !== "authenticated") return;
     function handleShortcut(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        setMobileSidebarOpen(false);
         setShortcutsOpen(false);
         setInfoOpen(false);
         return;
@@ -66,7 +104,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
     }
     document.addEventListener("keydown", handleShortcut);
     return () => document.removeEventListener("keydown", handleShortcut);
-  }, [authState, router]);
+  }, [authState, router, setMobileSidebarOpen]);
 
   function toggleNavigation() {
     if (window.matchMedia("(max-width: 960px)").matches) {
