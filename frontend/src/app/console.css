@@ -304,9 +304,10 @@ a { color: inherit; text-decoration: none; }
   text-align: left;
   cursor: pointer;
 }
-.header-popover-item:hover { background: #f2f8fd; color: var(--aws-blue); }
+.header-popover-item:hover,
+.header-popover-item:focus-visible { background: #0972d3; color: #ffffff; }
 .header-popover-item:focus-visible { outline: 2px solid #539fe5; outline-offset: -2px; }
-.header-popover-item:active { background: #e1f0fc; }
+.header-popover-item:active { background: #075ba7; color: #ffffff; }
 
 /* Sub-header / Breadcrumb Bar */
 .console-subbar {
@@ -1718,10 +1719,14 @@ html[data-theme="dark"] .dashboard-card-sub,
 html[data-theme="dark"] .dashboard-service-tile p { color: #b6bec9; }
 html[data-theme="dark"] .nav-link-active { color: #539fe5; }
 html[data-theme="dark"] .header-popover .header-popover-item { color: #e9ebed; }
+html[data-theme="dark"] .header-popover .header-popover-title { color: #aeb9c4; }
 html[data-theme="dark"] .header-popover .header-popover-item small { color: #aeb9c4; }
 html[data-theme="dark"] .header-popover .header-popover-item:hover,
-html[data-theme="dark"] .header-popover .header-popover-item:focus-visible { background: #263a50; color: #8fc8ff; }
-html[data-theme="dark"] .header-popover .header-popover-item:active { background: #314d68; }
+html[data-theme="dark"] .header-popover .header-popover-item:focus-visible { background: #0972d3; color: #ffffff; }
+html[data-theme="dark"] .header-popover .header-popover-item:hover { background: #0972d3; color: #ffffff; }
+html[data-theme="dark"] .header-popover .header-popover-item:active { background: #075ba7; color: #ffffff; }
+html[data-theme="dark"] .header-popover .header-popover-item:hover small,
+html[data-theme="dark"] .header-popover .header-popover-item:focus-visible small { color: #ffffff; }
 html[data-theme="dark"] .data-table th,
 html[data-theme="dark"] .resource-table th,
 html[data-theme="dark"] .dashboard-zone-table th { background: #1f2e40; color: #e9ebed; border-color: #354150; }
