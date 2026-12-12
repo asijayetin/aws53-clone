@@ -212,6 +212,17 @@ export function AppHeader({ onMenuClick, onHelpClick }: { onMenuClick: () => voi
       <div className="header-spacer" />
 
       <button
+        className="mobile-theme-toggle"
+        type="button"
+        aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+        aria-pressed={theme === "dark"}
+        title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+        onClick={toggleTheme}
+      >
+        <ConsoleIcon name={theme === "dark" ? "sun" : "moon"} size={17} />
+      </button>
+
+      <button
         className="header-icon-btn header-mobile-hide"
         type="button"
         aria-label="AWS CloudShell"
