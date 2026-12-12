@@ -156,7 +156,6 @@ a { color: inherit; text-decoration: none; }
   margin-left: 4px;
 }
 .mobile-search-toggle { display: none; }
-.mobile-theme-toggle { display: none; }
 .global-search {
   display: flex;
   height: 28px;
@@ -1730,22 +1729,10 @@ kbd { display: inline-block; min-width: 23px; padding: 2px 6px; color: var(--tex
     border-radius: 4px;
     cursor: pointer;
   }
-  .console-header .mobile-theme-toggle {
-    display: grid;
-    width: 30px;
-    height: 28px;
-    flex: 0 0 30px;
-    place-items: center;
-    padding: 0;
-    color: #d5dbdb;
-    background: transparent;
-    border: 0;
-    border-radius: 4px;
-    cursor: pointer;
-  }
+  .console-header .header-theme-toggle { flex: 0 0 30px; }
   .console-header .mobile-search-toggle:hover,
   .console-header .mobile-search-toggle[aria-expanded="true"],
-  .console-header .mobile-theme-toggle:hover { background: var(--aws-navy-hover); color: #ffffff; }
+  .console-header .header-theme-toggle:hover { background: var(--aws-navy-hover); color: #ffffff; }
   .console-header .header-mobile-hide { display: none; }
   .console-header .header-signout-button { flex: 0 0 auto; padding: 0 7px; font-size: 11px; white-space: nowrap; }
   .console-subbar { top: 48px; height: 40px; padding: 0 10px; }

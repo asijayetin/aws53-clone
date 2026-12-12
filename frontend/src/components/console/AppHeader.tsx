@@ -212,17 +212,6 @@ export function AppHeader({ onMenuClick, onHelpClick }: { onMenuClick: () => voi
       <div className="header-spacer" />
 
       <button
-        className="mobile-theme-toggle"
-        type="button"
-        aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-        aria-pressed={theme === "dark"}
-        title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-        onClick={toggleTheme}
-      >
-        <ConsoleIcon name={theme === "dark" ? "sun" : "moon"} size={17} />
-      </button>
-
-      <button
         className="header-icon-btn header-mobile-hide"
         type="button"
         aria-label="AWS CloudShell"
@@ -295,35 +284,16 @@ export function AppHeader({ onMenuClick, onHelpClick }: { onMenuClick: () => voi
         ) : null}
       </div>
 
-      <div className="header-dropdown-wrap header-mobile-hide">
-        <button
-          className="header-icon-btn"
-          type="button"
-          aria-label="Console settings"
-          aria-expanded={openMenu === "settings"}
-          onClick={() => toggleMenu("settings")}
-        >
-          <ConsoleIcon name="settings" size={16} />
-        </button>
-        {openMenu === "settings" ? (
-          <div className="header-popover" role="menu" aria-label="Settings menu">
-            <div className="header-popover-section">
-              <p className="header-popover-title">Display preferences</p>
-            </div>
-            <button
-              className="header-popover-item"
-              type="button"
-              onClick={() => {
-                toggleTheme();
-                setOpenMenu(null);
-              }}
-            >
-              <span>Visual mode</span>
-              <span className="muted-text">{theme === "light" ? "Light" : "Dark"}</span>
-            </button>
-          </div>
-        ) : null}
-      </div>
+      <button
+        className="header-icon-btn header-theme-toggle"
+        type="button"
+        aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+        aria-pressed={theme === "dark"}
+        title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+        onClick={toggleTheme}
+      >
+        <ConsoleIcon name={theme === "dark" ? "sun" : "moon"} size={17} />
+      </button>
 
       <span className="header-icon-divider header-mobile-hide" aria-hidden="true" />
 
