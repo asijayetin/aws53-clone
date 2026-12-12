@@ -9,12 +9,14 @@ os.environ.setdefault("SESSION_SECRET", "test-only-session-secret-not-for-deploy
 
 from app.api.health import get_db
 from app.db.session import Base
+from app.core.login_throttle import reset_login_throttle
 from app.main import app
 from app import models as registered_models  # noqa: F401 - ensures all models are registered
 
 
 @pytest.fixture
 def client(tmp_path):
+    reset_login_throttle()
     database_path = (tmp_path / "test.db").as_posix()
     engine = create_engine(f"sqlite:///{database_path}", connect_args={"check_same_thread": False})
 
@@ -40,6 +42,7 @@ def client(tmp_path):
             test_client.app.state.test_session_factory = TestingSessionLocal
             yield test_client
     finally:
+        reset_login_throttle()
         app.dependency_overrides.clear()
         engine.dispose()
 

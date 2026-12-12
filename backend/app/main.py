@@ -21,6 +21,20 @@ app.add_middleware(
     same_site="lax",
     https_only=settings.session_https_only,
 )
+
+
+@app.middleware("http")
+async def add_security_response_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "private, no-store, max-age=0, must-revalidate"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if settings.session_https_only:
+        response.headers["Strict-Transport-Security"] = "max-age=31536000"
+    return response
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[settings.frontend_origin],

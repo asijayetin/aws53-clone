@@ -14,18 +14,38 @@ def create_zone(client, name="example.com"):
 
 def test_authentication_protects_management_routes(client):
     assert client.get("/api/hosted-zones").status_code == 401
+    assert client.post("/api/hosted-zones", json={"name": "blocked.example"}).status_code == 401
+    assert client.post("/api/hosted-zones/not-a-zone/records", json={"name": "www", "type": "A", "values": ["192.0.2.1"]}).status_code == 401
     assert client.get("/api/auth/session").json() == {"authenticated": False, "username": None}
     invalid = client.post("/api/auth/login", json={"username": "demo", "password": "wrong"})
     assert invalid.status_code == 401
     login = client.post("/api/auth/login", json={"username": "demo", "password": "demo"})
     assert login.status_code == 200
     assert "httponly" in login.headers["set-cookie"].lower()
+    assert "samesite=lax" in login.headers["set-cookie"].lower()
     assert client.get("/api/auth/session").json() == {"authenticated": True, "username": "demo"}
     protected = client.get("/api/hosted-zones", headers={"Origin": "http://localhost:3000"})
     assert protected.status_code == 200
     assert protected.headers["access-control-allow-origin"] == "http://localhost:3000"
+    assert protected.headers["cache-control"] == "private, no-store, max-age=0, must-revalidate"
+    assert protected.headers["x-content-type-options"] == "nosniff"
+    assert protected.headers["x-frame-options"] == "DENY"
+    assert protected.headers["referrer-policy"] == "strict-origin-when-cross-origin"
     assert client.post("/api/auth/logout").status_code == 204
     assert client.get("/api/hosted-zones").status_code == 401
+
+
+def test_login_is_throttled_and_successful_login_clears_attempts(client):
+    for _ in range(7):
+        response = client.post("/api/auth/login", json={"username": "demo", "password": "wrong"})
+        assert response.status_code == 401
+    assert client.post("/api/auth/login", json={"username": "demo", "password": "demo"}).status_code == 200
+    for _ in range(8):
+        response = client.post("/api/auth/login", json={"username": "demo", "password": "wrong"})
+        assert response.status_code == 401
+    throttled = client.post("/api/auth/login", json={"username": "demo", "password": "demo"})
+    assert throttled.status_code == 429
+    assert int(throttled.headers["retry-after"]) > 0
 
 
 def test_hosted_zone_crud_search_and_duplicate_conflict(logged_in_client):
