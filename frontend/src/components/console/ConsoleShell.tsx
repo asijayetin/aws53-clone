@@ -210,7 +210,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
             </div>
           </div>
           <p className="muted-text" style={{ margin: 0 }}>
-            Sections without backend endpoints (Health checks, Traffic policies, Resolver, Profiles, Domains, CIDR collections, DNS Firewall) display AWS-faithful interfaces clearly marked as simulated/read-only.
+            Health checks, Traffic policies, Resolver, and Profiles are assignment placeholder sections; their sample views are clearly marked as simulated/read-only.
           </p>
         </div>
       </Modal>

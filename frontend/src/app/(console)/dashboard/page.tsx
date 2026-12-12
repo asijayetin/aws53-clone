@@ -44,15 +44,8 @@ export default function DashboardPage() {
       status: "Simulated preview",
     },
     {
-      title: "Registered domains",
-      description: "Review domain registration lifecycle, auto-renewal, and transfer requests.",
-      href: "/domains/registered",
-      action: "View domains",
-      status: "Simulated preview",
-    },
-    {
       title: "Route 53 Profiles",
-      description: "Share baseline DNS Firewall and Resolver configurations across VPCs.",
+      description: "Review reusable DNS profiles for this Route 53 account.",
       href: "/profiles",
       action: "View profiles",
       status: "Simulated preview",
