@@ -50,6 +50,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
             <div className="console-content">{children}</div>
           </main>
         </div>
+        <footer className="console-footer"><span>AWS Route 53 Clone · Local development</span><span>Route 53 · Global service</span></footer>
       </div>}
     </ToastProvider>
   );
