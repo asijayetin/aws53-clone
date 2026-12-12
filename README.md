@@ -1,6 +1,26 @@
 # AWS Route 53 Clone
 
-A Route 53 console experience built with Next.js, FastAPI, and SQLite. It manages mock hosted zones and DNS records; it does not configure real DNS infrastructure.
+A Route 53 console-inspired DNS management application built with Next.js, TypeScript, FastAPI, SQLAlchemy, and SQLite. It provides persistent hosted-zone and DNS-record workflows for the assignment; it does not configure real public DNS or AWS infrastructure.
+
+## Demo
+
+- **Live application:** [https://route53-clone-web-hsa8.onrender.com/](https://route53-clone-web-hsa8.onrender.com/)
+- **Source repository:** [https://github.com/asijayetin/aws53-clone](https://github.com/asijayetin/aws53-clone)
+- **Reviewer sign-in:** Select **Sign in with demo account** on the login page, or enter username `demo` and password `demo`.
+
+The demo account is for exploring the assignment application. No personal AWS account or credentials are required.
+
+## Features
+
+- Mock sign-in, sign-out, and persistent HTTP-only session.
+- Dashboard statistics from the backend, hosted-zone overview, and create-zone shortcut.
+- Hosted-zone create, view, edit, delete, search, and pagination.
+- DNS record create, view, edit, delete, search, and pagination for A, AAAA, CNAME, TXT, MX, NS, PTR, SRV, CAA, and managed SOA records.
+- Public and private zones, automatic zone NS/SOA sets, and protection for system-managed records.
+- Simple, weighted, latency, and failover routing configuration for DNS record sets.
+- BIND zone-file import; hosted-zone JSON and BIND export; bulk record and zone operations.
+- AWS Console-inspired responsive UI, light/dark appearance, notifications, and keyboard shortcuts.
+- Health checks, Traffic Policies, Resolver, and Profiles are clearly identified as simulated or placeholder assignment sections; they do not provision AWS services.
 
 ## Local setup
 
@@ -35,28 +55,45 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`. The landing page reports whether the API and SQLite connection are available.
+Open `http://localhost:3000`. Sign in with `demo` / `demo`, or use the one-click demo sign-in button. The landing page reports whether the API and SQLite connection are available.
 
 The SQLite file is created at `backend/data/route53.db` by the migration command. The optional seed command adds a sample hosted zone and DNS records only when the database has no zones; it never overwrites existing data. Set `DATABASE_URL` to change the database location. Use `SESSION_HTTPS_ONLY=true` when serving the app over HTTPS.
 
 ## Architecture
 
-- `frontend/` contains the Next.js App Router application and a centralized API client.
-- `backend/app/api/` contains HTTP routes; `core/` owns environment configuration, auth checks, and domain errors; `db/` owns SQLAlchemy engine and session setup.
-- SQLAlchemy models and repositories are in `models/` and `repositories/`; Pydantic request/response schemas are in `schemas/`; business rules are in `services/`.
-- Alembic migrations live in `backend/migrations/`. SQLite enforces foreign keys, and deleting a zone cascades to its records.
+- `frontend/` is the Next.js App Router and TypeScript client. Reusable console components live in `frontend/src/components/`; API requests are centralized in `frontend/src/lib/api/`.
+- `backend/app/api/` contains FastAPI route handlers. `core/` provides settings, authentication, and errors; `db/` provides SQLAlchemy engine and session management.
+- SQLAlchemy models and repositories are in `backend/app/models/` and `backend/app/repositories/`; Pydantic request/response schemas are in `backend/app/schemas/`; application rules are in `backend/app/services/`.
+- Alembic migrations live in `backend/migrations/`. SQLite foreign keys are enabled; each hosted zone owns its DNS records, and zone deletion follows the application’s managed-record rules.
+- The frontend talks to FastAPI through the configured API base URL. FastAPI validates requests, applies hosted-zone and record rules, and persists data in SQLite.
 
-## Current API
+## Database schema
 
-- `GET /api/healthz` checks that FastAPI can execute a query through the configured SQLite connection.
-- `POST /api/auth/login`, `POST /api/auth/logout`, and `GET /api/auth/session` manage a signed, HTTP-only session cookie. Default mock credentials are `demo` / `demo`; override them with `DEMO_USERNAME` and `DEMO_PASSWORD`.
-- Authenticated `/api/hosted-zones` routes provide list/search/pagination and CRUD.
-- Authenticated `/api/hosted-zones/{zone_id}/records` routes provide list/search/pagination and CRUD for A, AAAA, CNAME, TXT, MX, NS, SOA, PTR, SRV, and CAA. SOA and apex NS sets are zone-managed and can be updated by importing a BIND zone file.
-- Authenticated `POST /api/hosted-zones/{zone_id}/records/bulk` validates and creates multiple record sets in one transaction for the Route 53 quick-create workflow.
-- Authenticated `POST /api/hosted-zones/{zone_id}/records/import-bind` imports supported records from a BIND zone file, skipping zone metadata and unsupported record types.
-- Authenticated `GET /api/hosted-zones/{zone_id}/export?format=json|bind` downloads a hosted zone and its records as JSON or a BIND zone file.
-- Authenticated bulk-delete endpoints remove up to 1,000 selected zones or records atomically.
-- `GET /docs` exposes interactive OpenAPI documentation during local development.
+- `hosted_zones`: UUID primary key, normalized domain name, public/private zone type, optional description, and created/updated timestamps. Zone name and type are unique together.
+- `dns_records`: UUID primary key, foreign key to its hosted zone, normalized record name, record type, TTL, JSON resource values, routing-policy metadata, system-generated flag, and timestamps.
+- Record values are stored in structured JSON to represent type-specific fields such as MX priority/exchange, SRV priority/weight/port/target, and SOA names and timers. Validation enforces record structure, address/target format, TTL, zone boundaries, apex and CNAME rules, and duplicate constraints.
+- New zones receive simulated, zone-managed NS and SOA record sets. These system records are protected from direct edits and deletion.
+- The SQLite database defaults to `backend/data/route53.db`; `DATABASE_URL` can point to a different SQLite location.
+
+## API overview
+
+Management endpoints require the signed HTTP-only session cookie. Interactive OpenAPI docs are available at `/docs` when FastAPI is running locally.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/healthz` | Check API and SQLite connectivity |
+| `POST` | `/api/auth/login` | Sign in to the mock account |
+| `POST` | `/api/auth/logout` | End the session |
+| `GET` | `/api/auth/session` | Read current session status |
+| `GET`, `POST` | `/api/hosted-zones` | Search/list zones or create a zone |
+| `GET`, `PATCH`, `DELETE` | `/api/hosted-zones/{zone_id}` | Read, edit, or delete a zone |
+| `POST` | `/api/hosted-zones/bulk-delete` | Delete selected zones atomically |
+| `GET` | `/api/hosted-zones/{zone_id}/export?format=json\|bind` | Export a zone and its records |
+| `GET`, `POST` | `/api/hosted-zones/{zone_id}/records` | Search/list records or create a record |
+| `GET`, `PATCH`, `DELETE` | `/api/hosted-zones/{zone_id}/records/{record_id}` | Read, edit, or delete a record |
+| `POST` | `/api/hosted-zones/{zone_id}/records/bulk` | Create multiple records in one transaction |
+| `POST` | `/api/hosted-zones/{zone_id}/records/bulk-delete` | Delete selected records atomically |
+| `POST` | `/api/hosted-zones/{zone_id}/records/import-bind` | Import supported records from a BIND zone file |
 
 ## Assignment bonus features
 
@@ -66,16 +103,10 @@ The SQLite file is created at `backend/data/route53.db` by the migration command
 - The console has a saved dark-mode toggle and keyboard shortcuts (`/` search, `G` then `Z` hosted zones, `?` help).
 - A sample hosted zone with all supported record types is added only when the database has no zones. This gives a fresh local or demo deployment working data without overwriting existing records.
 
-## Database schema
-
-- `hosted_zones`: UUID primary key, normalized domain name, public/private zone type, optional description, and creation/update timestamps. Zone name and type are unique together.
-- `dns_records`: UUID primary key, hosted-zone foreign key, normalized record name, type, TTL, JSON resource values, routing-policy metadata, system-generated flag, and timestamps. TTL and routing fields have database constraints; deleting the parent zone cascades after user-created records have been removed.
-- JSON values hold type-specific fields (for example, MX priority/exchange, SRV priority/weight/port/target, and SOA primary/responsible names plus serial/timers). Newly created zones receive simulated zone-managed NS and SOA sets; they are protected from direct edits/deletes. The API validates field structure, addresses, targets, TTL, zone boundaries, apex rules, CNAME rules, and duplicate sets.
-
 ## Backend tests
 
 From `backend/`, install `requirements-dev.txt` and run `.venv/Scripts/python -m pytest -q`.
 
 ## Deployment
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for the free Render Blueprint and manual deployment steps, including the SQLite data limitations of free hosting.
+The deployed demo uses Render. See [DEPLOYMENT.md](DEPLOYMENT.md) for setup, build/start commands, environment variables, and SQLite storage limitations on free hosting. Local and hosted instances use separate databases.
