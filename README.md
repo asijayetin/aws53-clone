@@ -62,3 +62,7 @@ The SQLite file is created at `backend/data/route53.db` by the migration command
 ## Backend tests
 
 From `backend/`, install `requirements-dev.txt` and run `.venv/Scripts/python -m pytest -q`.
+
+## Deployment
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the Render Blueprint, SQLite persistent disk, estimated costs, and manual deployment steps.
