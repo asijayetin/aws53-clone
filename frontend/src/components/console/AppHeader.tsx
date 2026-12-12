@@ -33,9 +33,11 @@ export function AppHeader({ onMenuClick, onHelpClick }: { onMenuClick: () => voi
   const [username, setUsername] = useState("demo");
   const [serviceSearch, setServiceSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<HeaderMenu>(null);
   const [signingOut, setSigningOut] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const searchResults = serviceSearch.trim()
     ? consoleLinks.filter((item) => item.label.toLowerCase().includes(serviceSearch.trim().toLowerCase()))
@@ -65,12 +67,14 @@ export function AppHeader({ onMenuClick, onHelpClick }: { onMenuClick: () => voi
       if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
         setOpenMenu(null);
         setSearchOpen(false);
+        setMobileSearchOpen(false);
       }
     }
     function handleKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setOpenMenu(null);
         setSearchOpen(false);
+        setMobileSearchOpen(false);
       }
     }
     document.addEventListener("mousedown", handleOutside);
@@ -144,10 +148,26 @@ export function AppHeader({ onMenuClick, onHelpClick }: { onMenuClick: () => voi
         ) : null}
       </div>
 
-      <div className="global-search-wrap">
+      <button
+        className="mobile-search-toggle"
+        type="button"
+        aria-label="Search Route 53 console"
+        aria-expanded={mobileSearchOpen}
+        onClick={() => {
+          const nextOpen = !mobileSearchOpen;
+          setMobileSearchOpen(nextOpen);
+          setSearchOpen(false);
+          if (nextOpen) requestAnimationFrame(() => searchInputRef.current?.focus());
+        }}
+      >
+        <ConsoleIcon name="search" size={17} />
+      </button>
+
+      <div className={`global-search-wrap${mobileSearchOpen ? " mobile-search-open" : ""}`}>
         <label className="global-search">
           <ConsoleIcon name="search" size={14} />
           <input
+            ref={searchInputRef}
             aria-label="Search Route 53 console"
             placeholder="Search"
             value={serviceSearch}
@@ -161,6 +181,7 @@ export function AppHeader({ onMenuClick, onHelpClick }: { onMenuClick: () => voi
               if (event.key === "Enter" && searchResults[0]) {
                 router.push(searchResults[0].href);
                 setSearchOpen(false);
+                setMobileSearchOpen(false);
                 setServiceSearch("");
               }
             }}
@@ -176,6 +197,7 @@ export function AppHeader({ onMenuClick, onHelpClick }: { onMenuClick: () => voi
                 role="option"
                 onClick={() => {
                   setSearchOpen(false);
+                  setMobileSearchOpen(false);
                   setServiceSearch("");
                 }}
               >
