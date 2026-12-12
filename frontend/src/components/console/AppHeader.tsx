@@ -4,10 +4,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { fetchHealthStatus } from "@/lib/api/health";
 import { ConsoleIcon } from "@/components/ui/ConsoleIcon";
+import { logout } from "@/lib/api/auth";
+import { useRouter } from "next/navigation";
 
 type ApiState = "checking" | "connected" | "unavailable";
 
 export function AppHeader({ onMenuClick }: { onMenuClick: () => void }) {
+  const router = useRouter();
   const [apiState, setApiState] = useState<ApiState>("checking");
 
   useEffect(() => {
@@ -47,6 +50,7 @@ export function AppHeader({ onMenuClick }: { onMenuClick: () => void }) {
       <div className="account-summary">
         <span className="account-avatar" aria-hidden="true">M</span>
         <span className="account-label"><strong>Mock account</strong><small>Local development</small></span>
+        <button className="header-signout" type="button" onClick={async () => { try { await logout(); } finally { router.replace("/login"); } }}>Sign out</button>
       </div>
     </header>
   );
