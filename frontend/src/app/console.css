@@ -26,6 +26,12 @@
 
 * { box-sizing: border-box; }
 html, body { min-height: 100%; margin: 0; }
+html, body {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar { display: none; }
 body {
   background: var(--canvas);
   color: var(--text-body);
@@ -390,15 +396,36 @@ a { color: inherit; text-decoration: none; }
   position: sticky;
   top: 80px;
   display: flex;
-  width: 224px;
+  width: var(--sidebar-width, 224px);
   height: calc(100vh - 112px);
-  flex: 0 0 224px;
+  flex: 0 0 var(--sidebar-width, 224px);
   flex-direction: column;
   overflow-y: auto;
   background: #ffffff;
   border-right: 1px solid var(--border);
   transition: width 0.16s ease, flex-basis 0.16s ease;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
+.console-sidebar::-webkit-scrollbar { display: none; }
+.sidebar-resize-handle {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: -3px;
+  width: 7px;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: col-resize;
+  touch-action: none;
+}
+.sidebar-resize-handle:hover,
+.sidebar-resize-handle:focus-visible { background: var(--aws-blue); opacity: 0.7; outline: none; }
+.sidebar-collapsed .sidebar-resize-handle { display: none; }
+.sidebar-resizing,
+.sidebar-resizing * { cursor: col-resize !important; user-select: none !important; }
 .sidebar-header-row {
   display: flex;
   align-items: center;
@@ -1645,10 +1672,13 @@ kbd { display: inline-block; min-width: 23px; padding: 2px 6px; color: var(--tex
     top: 80px;
     bottom: 0;
     left: 0;
+    width: 224px;
     height: calc(100vh - 80px);
+    flex-basis: 224px;
     transform: translateX(-100%);
     transition: transform 0.18s ease-out;
   }
+  .sidebar-resize-handle { display: none; }
   .console-sidebar.sidebar-open { transform: translateX(0); box-shadow: 4px 0 18px rgba(0, 0, 0, 0.2); }
   .sidebar-backdrop { position: fixed; z-index: 44; inset: 80px 0 0; display: block; background: rgba(0, 7, 22, 0.45); border: 0; }
   .console-main { padding: 14px 16px 28px; }

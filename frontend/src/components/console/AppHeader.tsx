@@ -165,7 +165,7 @@ export function AppHeader({ onMenuClick, onHelpClick }: { onMenuClick: () => voi
               }
             }}
           />
-          <span className="global-search-shortcut" aria-hidden="true">[Option+S]</span>
+          <span className="global-search-shortcut" aria-hidden="true"></span>
         </label>
         {searchOpen && searchResults.length > 0 ? (
           <div className="global-search-results" role="listbox" aria-label="Console pages">

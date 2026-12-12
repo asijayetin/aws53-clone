@@ -38,10 +38,30 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!mobileSidebarOpen) return;
 
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const rootOverflow = document.documentElement.style.overflow;
+    const bodyStyles = {
+      overflow: document.body.style.overflow,
+      position: document.body.style.position,
+      top: document.body.style.top,
+      left: document.body.style.left,
+      width: document.body.style.width,
+    };
+
+    // Lock the document behind the mobile drawer, including iOS Safari where
+    // overflow:hidden alone does not reliably stop touch scrolling.
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.left = `-${scrollX}px`;
+    document.body.style.width = "100%";
+
     function closeOnOutsideInteraction(event: PointerEvent) {
       const target = event.target;
       if (!(target instanceof Element)) return;
-      if (target.closest(".console-sidebar, .header-menu-button, .subbar-nav-toggle, .subbar-icon-btn[aria-label='Toggle navigation panel']")) return;
+      if (target.closest(".console-sidebar, .sidebar-backdrop, .header-menu-button, .subbar-nav-toggle, .subbar-icon-btn[aria-label='Toggle navigation panel']")) return;
       setMobileSidebarOpen(false);
     }
 
@@ -54,6 +74,13 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
     return () => {
       document.removeEventListener("pointerdown", closeOnOutsideInteraction);
       window.removeEventListener("resize", closeOnDesktopResize);
+      document.documentElement.style.overflow = rootOverflow;
+      document.body.style.overflow = bodyStyles.overflow;
+      document.body.style.position = bodyStyles.position;
+      document.body.style.top = bodyStyles.top;
+      document.body.style.left = bodyStyles.left;
+      document.body.style.width = bodyStyles.width;
+      window.scrollTo(scrollX, scrollY);
     };
   }, [mobileSidebarOpen, setMobileSidebarOpen]);
 
@@ -151,7 +178,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
               <Breadcrumbs pathname={pathname} />
             </div>
             <div className="subbar-right">
-              <button
+              {/* <button
                 className="subbar-icon-btn"
                 type="button"
                 aria-label="Toggle navigation panel"
@@ -159,7 +186,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
                 onClick={toggleNavigation}
               >
                 <ConsoleIcon name="split" size={16} />
-              </button>
+              </button> */}
               <button
                 className="subbar-icon-btn"
                 type="button"
@@ -177,7 +204,6 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
               pathname={pathname}
               open={mobileSidebarOpen}
               onNavigate={() => setMobileSidebarOpen(false)}
-              onCollapse={toggleNavigation}
             />
             <main className="console-main">
               <div className="console-content">{children}</div>
