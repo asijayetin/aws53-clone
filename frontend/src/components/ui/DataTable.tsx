@@ -25,6 +25,8 @@ interface DataTableProps<T> {
   pageSize?: number;
   emptyTitle: string;
   emptyDescription: string;
+  selection?: { selectedIds: string[]; onChange: (ids: string[]) => void };
+  toolbarActions?: ReactNode;
 }
 
 export function DataTable<T>({
@@ -37,6 +39,8 @@ export function DataTable<T>({
   pageSize = 10,
   emptyTitle,
   emptyDescription,
+  selection,
+  toolbarActions,
 }: DataTableProps<T>) {
   const [search, setSearch] = useState("");
   const [selectedFilters, setSelectedFilters] = useState<Record<string, string>>({});
@@ -56,6 +60,27 @@ export function DataTable<T>({
 
   const pageCount = Math.ceil(filteredRows.length / pageSize);
   const visibleRows = filteredRows.slice(page * pageSize, (page + 1) * pageSize);
+  const visibleIds = rowKey ? visibleRows.map(rowKey) : [];
+  const selected = new Set(selection?.selectedIds ?? []);
+  const allVisibleSelected = visibleIds.length > 0 && visibleIds.every((id) => selected.has(id));
+
+  function toggleVisibleSelection(checked: boolean) {
+    if (!selection) return;
+    const next = new Set(selection.selectedIds);
+    for (const id of visibleIds) {
+      if (checked) next.add(id);
+      else next.delete(id);
+    }
+    selection.onChange([...next]);
+  }
+
+  function toggleRowSelection(id: string, checked: boolean) {
+    if (!selection) return;
+    const next = new Set(selection.selectedIds);
+    if (checked) next.add(id);
+    else next.delete(id);
+    selection.onChange([...next]);
+  }
 
   function updateSearch(value: string) {
     setSearch(value);
@@ -94,6 +119,7 @@ export function DataTable<T>({
             </select>
           </label>
         ))}
+        {toolbarActions}
         <span className="table-result-count" aria-live="polite">
           {filteredRows.length} {filteredRows.length === 1 ? "result" : "results"}
         </span>
@@ -102,14 +128,14 @@ export function DataTable<T>({
       <div className="table-scroll">
         <table aria-label={ariaLabel}>
           <thead>
-            <tr>{columns.map((column) => <th key={column.key} scope="col">{column.header}</th>)}</tr>
+            <tr>{selection ? <th className="selection-cell" scope="col"><input type="checkbox" checked={allVisibleSelected} disabled={visibleIds.length === 0} aria-label={`Select visible ${ariaLabel.toLocaleLowerCase()}`} onChange={(event) => toggleVisibleSelection(event.target.checked)} /></th> : null}{columns.map((column) => <th key={column.key} scope="col">{column.header}</th>)}</tr>
           </thead>
           <tbody>
             {visibleRows.length ? visibleRows.map((row, index) => (
-              <tr key={rowKey ? rowKey(row) : index}>{columns.map((column) => <td key={column.key}>{column.render(row)}</td>)}</tr>
+              <tr key={rowKey ? rowKey(row) : index}>{selection && rowKey ? <td className="selection-cell"><input type="checkbox" checked={selected.has(rowKey(row))} aria-label={`Select ${ariaLabel.toLocaleLowerCase()} row ${index + 1}`} onChange={(event) => toggleRowSelection(rowKey(row), event.target.checked)} /></td> : null}{columns.map((column) => <td key={column.key}>{column.render(row)}</td>)}</tr>
             )) : (
               <tr>
-                <td colSpan={columns.length}>
+                <td colSpan={columns.length + (selection ? 1 : 0)}>
                   <div className="table-empty-state">
                     <div className="empty-state-icon"><ConsoleIcon name="zones" size={22} /></div>
                     <strong>{search || Object.values(selectedFilters).some(Boolean) ? `No matching ${ariaLabel.toLocaleLowerCase()}` : emptyTitle}</strong>

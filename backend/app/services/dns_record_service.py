@@ -1,5 +1,6 @@
 from typing import Any
 
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -73,6 +74,57 @@ class DnsRecordService:
     def delete(self, zone_id: str, record_id: str) -> None:
         self.records.delete(self._get_record(zone_id, record_id))
         self._commit()
+
+    def delete_many(self, zone_id: str, record_ids: list[str]) -> int:
+        self._get_zone(zone_id)
+        records = list(self.db.scalars(
+            select(DnsRecord).where(
+                DnsRecord.hosted_zone_id == zone_id,
+                DnsRecord.id.in_(record_ids),
+            )
+        ).all())
+        if len(records) != len(record_ids):
+            raise ResourceNotFoundError("One or more DNS records were not found in this hosted zone")
+        for record in records:
+            self.records.delete(record)
+        self._commit()
+        return len(records)
+
+    def import_records(self, zone_id: str, payloads: list[DnsRecordCreate]) -> list[DnsRecordRead]:
+        zone = self._get_zone(zone_id)
+        staged: dict[tuple[str, DnsRecordType], DnsRecord] = {}
+        by_name: dict[str, set[DnsRecordType]] = {}
+
+        for payload in payloads:
+            name, record_type, values = self._validated_fields(
+                zone, payload.name, payload.record_type, payload.ttl, payload.values
+            )
+            key = (name, record_type)
+            if key in staged:
+                raise DuplicateResourceError("The import contains duplicate record sets")
+            staged_types = by_name.setdefault(name, set())
+            if record_type == DnsRecordType.CNAME and staged_types:
+                raise DomainValidationError("A CNAME record cannot coexist with another record type at the same name")
+            if DnsRecordType.CNAME in staged_types:
+                raise DomainValidationError("A CNAME record cannot coexist with another record type at the same name")
+            self._check_conflicts(zone_id, name, record_type)
+            staged_types.add(record_type)
+            staged[key] = DnsRecord(
+                hosted_zone_id=zone.id,
+                name=name,
+                record_type=record_type,
+                ttl=payload.ttl,
+                values=values,
+            )
+
+        try:
+            for record in staged.values():
+                self.records.add(record)
+            self.db.commit()
+        except IntegrityError as exc:
+            self.db.rollback()
+            raise DuplicateResourceError("The import conflicts with an existing DNS record set") from exc
+        return [DnsRecordRead.model_validate(record) for record in staged.values()]
 
     def _validated_fields(
         self,

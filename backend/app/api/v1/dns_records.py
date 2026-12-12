@@ -3,8 +3,9 @@ from sqlalchemy.orm import Session
 
 from app.core.security import require_authenticated_session
 from app.db.dependencies import get_db
-from app.schemas.common import PageResponse
-from app.schemas.dns_record import DnsRecordCreate, DnsRecordRead, DnsRecordUpdate
+from app.schemas.common import BulkDeleteRequest, BulkDeleteResponse, PageResponse
+from app.schemas.dns_record import BindImportRequest, DnsRecordCreate, DnsRecordRead, DnsRecordUpdate
+from app.services.bind_zone import parse_bind_zone
 from app.services.dns_record_service import DnsRecordService
 
 router = APIRouter(
@@ -12,6 +13,20 @@ router = APIRouter(
     tags=["DNS records"],
     dependencies=[Depends(require_authenticated_session)],
 )
+
+
+@router.post("/bulk-delete", response_model=BulkDeleteResponse)
+def delete_dns_records(zone_id: str, payload: BulkDeleteRequest, db: Session = Depends(get_db)):
+    count = DnsRecordService(db).delete_many(zone_id, payload.ids)
+    return BulkDeleteResponse(deleted_count=count)
+
+
+@router.post("/import-bind", response_model=list[DnsRecordRead], status_code=status.HTTP_201_CREATED)
+def import_bind_records(zone_id: str, payload: BindImportRequest, db: Session = Depends(get_db)):
+    service = DnsRecordService(db)
+    zone = service._get_zone(zone_id)
+    parsed = parse_bind_zone(payload.contents, zone.name)
+    return service.import_records(zone_id, parsed)
 
 
 @router.get("", response_model=PageResponse[DnsRecordRead])

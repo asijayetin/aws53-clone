@@ -1,4 +1,5 @@
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import DomainValidationError, DuplicateResourceError, ResourceNotFoundError
@@ -54,6 +55,15 @@ class HostedZoneService:
     def delete(self, zone_id: str) -> None:
         self.zones.delete(self._get_model(zone_id))
         self._commit()
+
+    def delete_many(self, zone_ids: list[str]) -> int:
+        zones = list(self.db.scalars(select(HostedZone).where(HostedZone.id.in_(zone_ids))).all())
+        if len(zones) != len(zone_ids):
+            raise ResourceNotFoundError("One or more hosted zones were not found")
+        for zone in zones:
+            self.zones.delete(zone)
+        self._commit()
+        return len(zones)
 
     def _get_model(self, zone_id: str) -> HostedZone:
         zone = self.zones.get(zone_id)

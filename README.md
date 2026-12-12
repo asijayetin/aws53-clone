@@ -23,6 +23,7 @@ Start the backend in one terminal:
 ```powershell
 Set-Location backend
 .venv/Scripts/alembic upgrade head
+.venv/Scripts/python -m app.seed_demo
 .venv/Scripts/python -m uvicorn app.main:app --reload
 ```
 
@@ -36,7 +37,7 @@ npm run dev
 
 Open `http://localhost:3000`. The landing page reports whether the API and SQLite connection are available.
 
-The SQLite file is created at `backend/data/route53.db` by the migration command. Set `DATABASE_URL` to change its location. Use `SESSION_HTTPS_ONLY=true` when serving the app over HTTPS.
+The SQLite file is created at `backend/data/route53.db` by the migration command. The optional seed command adds a sample hosted zone and DNS records only when the database has no zones; it never overwrites existing data. Set `DATABASE_URL` to change the database location. Use `SESSION_HTTPS_ONLY=true` when serving the app over HTTPS.
 
 ## Architecture
 
@@ -51,7 +52,18 @@ The SQLite file is created at `backend/data/route53.db` by the migration command
 - `POST /api/auth/login`, `POST /api/auth/logout`, and `GET /api/auth/session` manage a signed, HTTP-only session cookie. Default mock credentials are `demo` / `demo`; override them with `DEMO_USERNAME` and `DEMO_PASSWORD`.
 - Authenticated `/api/hosted-zones` routes provide list/search/pagination and CRUD.
 - Authenticated `/api/hosted-zones/{zone_id}/records` routes provide list/search/pagination and CRUD for A, AAAA, CNAME, TXT, MX, NS, PTR, SRV, and CAA.
+- Authenticated `POST /api/hosted-zones/{zone_id}/records/import-bind` imports supported records from a BIND zone file, skipping zone metadata and unsupported record types.
+- Authenticated `GET /api/hosted-zones/{zone_id}/export?format=json|bind` downloads a hosted zone and its records as JSON or a BIND zone file.
+- Authenticated bulk-delete endpoints remove up to 1,000 selected zones or records atomically.
 - `GET /docs` exposes interactive OpenAPI documentation during local development.
+
+## Assignment bonus features
+
+- The dashboard displays live hosted-zone and record totals.
+- Hosted-zone details support BIND import plus JSON and BIND export.
+- Hosted-zone and DNS-record tables support selecting and deleting multiple items.
+- The console has a saved dark-mode toggle and keyboard shortcuts (`/` search, `G` then `Z` hosted zones, `?` help).
+- A sample hosted zone with all supported record types is added only when the database has no zones. This gives a fresh local or demo deployment working data without overwriting existing records.
 
 ## Database schema
 

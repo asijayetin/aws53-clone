@@ -30,3 +30,14 @@ export function updateDnsRecord(zoneId: string, id: string, input: DnsRecordInpu
 export function deleteDnsRecord(zoneId: string, id: string): Promise<void> {
   return apiRequest<void>(`/hosted-zones/${encodeURIComponent(zoneId)}/records/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
+
+export function bulkDeleteDnsRecords(zoneId: string, ids: string[]): Promise<{ deleted_count: number }> {
+  return apiRequest<{ deleted_count: number }>(`/hosted-zones/${encodeURIComponent(zoneId)}/records/bulk-delete`, { method: "POST", body: JSON.stringify({ ids }) });
+}
+
+export function importBindRecords(zoneId: string, contents: string): Promise<DnsRecord[]> {
+  return apiRequest<DnsRecord[]>(`/hosted-zones/${encodeURIComponent(zoneId)}/records/import-bind`, {
+    method: "POST",
+    body: JSON.stringify({ contents }),
+  });
+}

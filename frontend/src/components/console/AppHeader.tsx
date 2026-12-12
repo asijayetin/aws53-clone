@@ -6,6 +6,7 @@ import { fetchHealthStatus } from "@/lib/api/health";
 import { ConsoleIcon } from "@/components/ui/ConsoleIcon";
 import { logout } from "@/lib/api/auth";
 import { useRouter } from "next/navigation";
+import { useTheme } from "./ThemeProvider";
 
 type ApiState = "checking" | "connected" | "unavailable";
 const consoleLinks = [
@@ -19,6 +20,7 @@ const consoleLinks = [
 
 export function AppHeader({ onMenuClick }: { onMenuClick: () => void }) {
   const router = useRouter();
+  const { theme, toggleTheme } = useTheme();
   const [apiState, setApiState] = useState<ApiState>("checking");
   const [serviceSearch, setServiceSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -68,6 +70,7 @@ export function AppHeader({ onMenuClick }: { onMenuClick: () => void }) {
       <div className="account-summary">
         <span className="account-avatar" aria-hidden="true">M</span>
         <span className="account-label"><strong>Mock account</strong><small>Local development</small></span>
+        <button className="header-signout theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`} title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}>{theme === "light" ? "Dark mode" : "Light mode"}</button>
         <button className="header-signout" type="button" onClick={async () => { try { await logout(); } finally { router.replace("/login"); } }}>Sign out</button>
       </div>
     </header>

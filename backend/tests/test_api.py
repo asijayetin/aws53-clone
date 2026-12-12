@@ -2,6 +2,8 @@ import pytest
 from sqlalchemy import func, select
 
 from app.models.dns_record import DnsRecord
+from app.models.hosted_zone import HostedZone
+from app.seed_demo import seed_demo_data_if_empty
 
 
 def create_zone(client, name="example.com"):
@@ -149,3 +151,95 @@ def test_record_update_delete_and_zone_cascade(logged_in_client):
     with client.app.state.test_session_factory() as db:
         remaining = db.scalar(select(func.count()).select_from(DnsRecord).where(DnsRecord.hosted_zone_id == zone["id"]))
         assert remaining == 0
+
+
+def test_bind_import_and_zone_exports(logged_in_client):
+    client = logged_in_client
+    zone = create_zone(client)
+    bind_contents = '''$ORIGIN example.com.
+$TTL 1h
+@ 300 IN SOA ns1.example.com. hostmaster.example.com. (
+  2026121201 7200 900 1209600 3600
+)
+@ IN NS ns1.example.com.
+www 300 IN A 192.0.2.10
+    IN AAAA 2001:db8::10
+_text IN TXT "hello " "world" ; comments are ignored
+alias IN CNAME www.example.com.
+mail IN MX 10 mail.example.com.
+_sip._tcp IN SRV 10 20 5060 sip.example.com.
+ptr IN PTR host.example.net.
+@ IN CAA 0 issue "letsencrypt.org"
+'''
+    response = client.post(
+        f"/api/hosted-zones/{zone['id']}/records/import-bind",
+        json={"contents": bind_contents},
+    )
+    assert response.status_code == 201, response.text
+    records = response.json()
+    assert {record["type"] for record in records} == {"A", "AAAA", "NS", "TXT", "CNAME", "MX", "SRV", "PTR", "CAA"}
+    txt = next(record for record in records if record["type"] == "TXT")
+    assert txt["values"] == [{"value": "hello world"}]
+
+    exported_json = client.get(f"/api/hosted-zones/{zone['id']}/export?format=json")
+    assert exported_json.status_code == 200
+    assert exported_json.headers["content-type"].startswith("application/json")
+    assert len(exported_json.json()["records"]) == 9
+
+    exported_bind = client.get(f"/api/hosted-zones/{zone['id']}/export?format=bind")
+    assert exported_bind.status_code == 200
+    assert "$ORIGIN example.com." in exported_bind.text
+    assert "SOA" in exported_bind.text
+    assert 'TXT "hello world"' in exported_bind.text
+
+
+def test_bind_import_rejects_invalid_file_without_partial_records(logged_in_client):
+    client = logged_in_client
+    zone = create_zone(client)
+    response = client.post(
+        f"/api/hosted-zones/{zone['id']}/records/import-bind",
+        json={"contents": "$ORIGIN example.com.\nwww IN A not-an-ip\n"},
+    )
+    assert response.status_code == 422
+    assert client.get(f"/api/hosted-zones/{zone['id']}/records").json()["total"] == 0
+
+
+def test_bulk_delete_is_atomic_for_zones_and_records(logged_in_client):
+    client = logged_in_client
+    first_zone = create_zone(client)
+    second_zone = create_zone(client, "other.example")
+    missing_zone = client.post(
+        "/api/hosted-zones/bulk-delete",
+        json={"ids": [first_zone["id"], "missing-zone"]},
+    )
+    assert missing_zone.status_code == 404
+    assert client.get("/api/hosted-zones").json()["total"] == 2
+
+    records_url = f"/api/hosted-zones/{first_zone['id']}/records"
+    records = [
+        client.post(records_url, json={"name": name, "type": "A", "ttl": 300, "values": [{"value": address}]}).json()
+        for name, address in (("www", "192.0.2.1"), ("api", "192.0.2.2"))
+    ]
+    partial = client.post(f"{records_url}/bulk-delete", json={"ids": [records[0]["id"], "missing-record"]})
+    assert partial.status_code == 404
+    assert client.get(records_url).json()["total"] == 2
+    deleted_records = client.post(f"{records_url}/bulk-delete", json={"ids": [record["id"] for record in records]})
+    assert deleted_records.json() == {"deleted_count": 2}
+
+    deleted_zones = client.post(
+        "/api/hosted-zones/bulk-delete",
+        json={"ids": [first_zone["id"], second_zone["id"]]},
+    )
+    assert deleted_zones.json() == {"deleted_count": 2}
+    assert client.get("/api/hosted-zones").json()["total"] == 0
+
+
+def test_demo_seed_only_populates_an_empty_database(client):
+    with client.app.state.test_session_factory() as db:
+        assert seed_demo_data_if_empty(db) is True
+        zone = db.scalar(select(HostedZone))
+        assert zone is not None
+        assert zone.name == "example.com."
+        assert db.scalar(select(func.count()).select_from(DnsRecord)) == 9
+        assert seed_demo_data_if_empty(db) is False
+        assert db.scalar(select(func.count()).select_from(DnsRecord)) == 9

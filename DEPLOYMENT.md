@@ -5,9 +5,9 @@ This assignment demo is prepared for Render Free using two web services:
 - `route53-clone-api`: FastAPI on Render Free.
 - `route53-clone-web`: Next.js on Render Free.
 
-The API uses SQLite at `backend/data/route53.db`. The Render Free filesystem is ephemeral: SQLite data can disappear when the API restarts, spins down, or redeploys. That is acceptable for this assignment because the goal is to make the website available for review; create a hosted zone and DNS records again if the demo data resets. Free services can spin down after 15 minutes without traffic, so the first visit after idle may take a little time to respond.
+The API uses SQLite at `backend/data/route53.db`. The Render Free filesystem is ephemeral: SQLite data can disappear when the API restarts, spins down, or redeploys. That is acceptable for this assignment because the goal is to make the website available for review. The app re-creates a sample zone and records after a reset; any additional records you create can be lost. Free services can spin down after 15 minutes without traffic, so the first visit after idle may take a little time to respond.
 
-The frontend proxies `/api/*` requests to FastAPI, so the browser and session cookie use the frontend's origin. The API runs database migrations when it starts. Render generates the session secret automatically.
+The frontend proxies `/api/*` requests to FastAPI, so the browser and session cookie use the frontend's origin. The API runs migrations and adds a clearly labeled sample hosted zone with example records only when the database is empty. On Render Free, data can reset, so the sample zone is recreated on the next startup. Existing zones are never overwritten by the seed command. Render generates the session secret automatically.
 
 ## Render Blueprint steps
 
@@ -16,7 +16,7 @@ The frontend proxies `/api/*` requests to FastAPI, so the browser and session co
 3. Connect the GitHub repository and select its default branch. Render detects `render.yaml` in the repository root.
 4. Review the two services. Confirm both use the Free plan and the API has no persistent disk attached.
 5. Apply the Blueprint and wait for both services to finish deploying.
-6. Open the frontend service's `onrender.com` URL. Sign in with `demo` / `demo`, then check that the dashboard loads. Create a hosted zone and DNS record if you want to demonstrate the main workflow.
+6. Open the frontend service's `onrender.com` URL. Sign in with `demo` / `demo`; the dashboard and hosted-zone list should show the sample `example.com` zone. Open it to review the sample records, then create, edit, search, export, or import records to demonstrate the workflow.
 7. To investigate an error, open the relevant service in Render and select **Logs**. For API errors, look for startup or migration failures. For frontend API errors, verify `API_ORIGIN` points to the API service's `RENDER_EXTERNAL_URL`.
 
 ## Environment values

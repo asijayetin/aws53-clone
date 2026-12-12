@@ -1,16 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { DataTable, type DataColumn, type DataFilter } from "@/components/ui/DataTable";
 import { Modal } from "@/components/ui/Modal";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useToast } from "@/components/ui/ToastProvider";
 import { ApiError } from "@/lib/api/client";
-import { deleteDnsRecord, createDnsRecord, listDnsRecords, updateDnsRecord, DNS_RECORD_TYPES, type DnsRecord, type DnsRecordInput, type DnsRecordType } from "@/lib/api/dns-records";
-import { getHostedZone, type HostedZone } from "@/lib/api/hosted-zones";
+import { bulkDeleteDnsRecords, deleteDnsRecord, createDnsRecord, importBindRecords, listDnsRecords, updateDnsRecord, DNS_RECORD_TYPES, type DnsRecord, type DnsRecordInput, type DnsRecordType } from "@/lib/api/dns-records";
+import { exportHostedZone, getHostedZone, type HostedZone } from "@/lib/api/hosted-zones";
 
-type RecordDialogMode = "create" | "edit" | "delete";
+type RecordDialogMode = "create" | "edit" | "delete" | "bulk-delete";
 interface RecordForm { name: string; type: DnsRecordType; ttl: string; values: string }
 const valueHint: Record<DnsRecordType, string> = {
   A: "IPv4 address, one per line (for example, 192.0.2.1)", AAAA: "IPv6 address, one per line",
@@ -65,6 +65,9 @@ export function HostedZoneDetail({ zoneId }: { zoneId: string }) {
   const [form, setForm] = useState<RecordForm>({ name: "", type: "A", ttl: "300", values: "" });
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState("");
+  const [selectedRecordIds, setSelectedRecordIds] = useState<string[]>([]);
+  const [importing, setImporting] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true); setError("");
@@ -116,6 +119,45 @@ export function HostedZoneDetail({ zoneId }: { zoneId: string }) {
     finally { setBusy(false); }
   }
 
+  async function removeSelectedRecords() {
+    if (!selectedRecordIds.length) return;
+    setBusy(true); setFormError("");
+    try {
+      const result = await bulkDeleteDnsRecords(zoneId, selectedRecordIds);
+      setSelectedRecordIds([]); setDialog(null);
+      await refresh();
+      notify({ title: "DNS records deleted", message: `${result.deleted_count} record${result.deleted_count === 1 ? "" : "s"} removed.` });
+    } catch (cause) {
+      setFormError(cause instanceof ApiError ? cause.message : "Unable to delete the selected DNS records.");
+    } finally { setBusy(false); }
+  }
+
+  async function importBindFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setImporting(true);
+    try {
+      if (file.size > 1_000_000) throw new Error("BIND zone files must be 1 MB or smaller.");
+      const imported = await importBindRecords(zoneId, await file.text());
+      await refresh();
+      notify({ title: "BIND zone file imported", message: `${imported.length} DNS record sets added.` });
+    } catch (cause) {
+      notify({ title: "BIND import failed", message: cause instanceof Error ? cause.message : "Could not import this zone file.", tone: "error" });
+    } finally {
+      setImporting(false);
+      event.target.value = "";
+    }
+  }
+
+  async function exportZone(format: "json" | "bind") {
+    try {
+      await exportHostedZone(zoneId, format);
+      notify({ title: `Hosted zone exported as ${format.toUpperCase()}` });
+    } catch (cause) {
+      notify({ title: "Export failed", message: cause instanceof Error ? cause.message : "Could not export this hosted zone.", tone: "error" });
+    }
+  }
+
   const columns = useMemo<DataColumn<DnsRecord>[]>(() => [
     { key: "name", header: "Record name", render: (record) => <span className="mono-text">{record.name}</span> },
     { key: "type", header: "Type", render: (record) => record.type },
@@ -136,20 +178,26 @@ export function HostedZoneDetail({ zoneId }: { zoneId: string }) {
         <dl className="zone-summary-grid"><div><dt>Hosted zone ID</dt><dd className="mono-text">{zone.id}</dd></div><div><dt>Record count</dt><dd>{records.length}</dd></div><div><dt>Type</dt><dd>{zone.zone_type === "public" ? "Public" : "Private"}</dd></div></dl>
       </section>
       <section className="console-panel records-panel">
-        <div className="panel-heading"><div><h2>Records ({records.length})</h2><p>DNS records associated with {zone.name}</p></div><button className="primary-button" type="button" onClick={() => openDialog("create")}>Create record</button></div>
-        {loading ? <p className="loading-message" role="status">Loading records…</p> : <DataTable ariaLabel="DNS records" rows={records} columns={columns} rowKey={(record) => record.id} searchText={(record) => `${record.name} ${record.type} ${JSON.stringify(record.values)}`} filters={filters} emptyTitle="No records found" emptyDescription="Create a DNS record to define how traffic is routed for this domain." />}
+        <div className="panel-heading"><div><h2>Records ({records.length})</h2><p>DNS records associated with {zone.name}</p></div><div className="record-toolbar-actions">
+          <input ref={fileInputRef} className="visually-hidden" type="file" accept=".zone,.bind,.txt,text/plain" onChange={(event) => void importBindFile(event)} />
+          <button className="secondary-button compact-button" type="button" disabled={importing} onClick={() => fileInputRef.current?.click()}>{importing ? "Importing…" : "Import BIND"}</button>
+          <button className="secondary-button compact-button" type="button" onClick={() => void exportZone("json")}>Export JSON</button>
+          <button className="secondary-button compact-button" type="button" onClick={() => void exportZone("bind")}>Export BIND</button>
+          <button className="primary-button" type="button" onClick={() => openDialog("create")}>Create record</button>
+        </div></div>
+        {loading ? <p className="loading-message" role="status">Loading records…</p> : <DataTable ariaLabel="DNS records" rows={records} columns={columns} rowKey={(record) => record.id} searchText={(record) => `${record.name} ${record.type} ${JSON.stringify(record.values)}`} filters={filters} emptyTitle="No records found" emptyDescription="Create a DNS record or import a BIND zone file to define how traffic is routed for this domain." selection={{ selectedIds: selectedRecordIds, onChange: setSelectedRecordIds }} toolbarActions={selectedRecordIds.length ? <button className="secondary-button compact-button bulk-action-button" type="button" onClick={() => { setFormError(""); setDialog({ mode: "bulk-delete" }); }}>Delete selected ({selectedRecordIds.length})</button> : null} />}
       </section>
     </> : null}
 
-    <Modal open={Boolean(dialog)} title={dialog?.mode === "create" ? "Create record" : dialog?.mode === "edit" ? "Edit record" : "Delete record"} description={dialog?.mode !== "delete" ? "Specify the record name, type, TTL, and one or more values." : undefined} onClose={() => { if (!busy) setDialog(null); }}
-      footer={formMode ? <><button className="secondary-button" type="button" disabled={busy} onClick={() => setDialog(null)}>Cancel</button><button className="primary-button" type="submit" form="dns-record-form" disabled={busy}>{busy ? "Saving…" : dialog?.mode === "edit" ? "Save changes" : "Create record"}</button></> : <><button className="secondary-button" type="button" disabled={busy} onClick={() => setDialog(null)}>Cancel</button><button className="primary-button danger-button" type="button" disabled={busy} onClick={() => void removeRecord()}>{busy ? "Deleting…" : "Delete record"}</button></>}>
+    <Modal open={Boolean(dialog)} title={dialog?.mode === "create" ? "Create record" : dialog?.mode === "edit" ? "Edit record" : dialog?.mode === "bulk-delete" ? "Delete selected records" : "Delete record"} description={formMode ? "Specify the record name, type, TTL, and one or more values." : undefined} onClose={() => { if (!busy) setDialog(null); }}
+      footer={formMode ? <><button className="secondary-button" type="button" disabled={busy} onClick={() => setDialog(null)}>Cancel</button><button className="primary-button" type="submit" form="dns-record-form" disabled={busy}>{busy ? "Saving…" : dialog?.mode === "edit" ? "Save changes" : "Create record"}</button></> : dialog?.mode === "bulk-delete" ? <><button className="secondary-button" type="button" disabled={busy} onClick={() => setDialog(null)}>Cancel</button><button className="primary-button danger-button" type="button" disabled={busy} onClick={() => void removeSelectedRecords()}>{busy ? "Deleting…" : `Delete ${selectedRecordIds.length} record${selectedRecordIds.length === 1 ? "" : "s"}`}</button></> : <><button className="secondary-button" type="button" disabled={busy} onClick={() => setDialog(null)}>Cancel</button><button className="primary-button danger-button" type="button" disabled={busy} onClick={() => void removeRecord()}>{busy ? "Deleting…" : "Delete record"}</button></>}>
       {formMode ? <form id="dns-record-form" className="zone-form" onSubmit={saveRecord}>
         <label>Record name<input value={form.name} placeholder="www or @ for the zone apex" onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} /><small>Use a relative name such as www, or @ for {zone?.name}. The record stays inside this hosted zone.</small></label>
         <div className="record-form-row"><label>Record type<select value={form.type} onChange={(event) => setForm((current) => ({ ...current, type: event.target.value as DnsRecordType }))}>{DNS_RECORD_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}</select></label><label>TTL (seconds)<input type="number" min="1" max="2147483647" required value={form.ttl} onChange={(event) => setForm((current) => ({ ...current, ttl: event.target.value }))} /></label></div>
         <label>Value<textarea required rows={5} value={form.values} onChange={(event) => setForm((current) => ({ ...current, values: event.target.value }))} /><small>{valueHint[form.type]}</small></label>
         <p className="record-value-note">Simple routing is used for this clone. Multiple values in the same record set are entered on separate lines.</p>
         {formError ? <p className="form-error" role="alert">{formError}</p> : null}
-      </form> : dialog?.record ? <div className="delete-confirmation"><p>Delete the <strong>{dialog.record.type}</strong> record for <strong>{dialog.record.name}</strong>?</p><p>This record will be permanently removed from {zone?.name}.</p>{formError ? <p className="form-error" role="alert">{formError}</p> : null}</div> : null}
+      </form> : dialog?.mode === "bulk-delete" ? <div className="delete-confirmation"><p>Delete {selectedRecordIds.length} selected DNS record{selectedRecordIds.length === 1 ? "" : "s"}?</p><p>The records will be permanently removed from {zone?.name}.</p>{formError ? <p className="form-error" role="alert">{formError}</p> : null}</div> : dialog?.record ? <div className="delete-confirmation"><p>Delete the <strong>{dialog.record.type}</strong> record for <strong>{dialog.record.name}</strong>?</p><p>This record will be permanently removed from {zone?.name}.</p>{formError ? <p className="form-error" role="alert">{formError}</p> : null}</div> : null}
     </Modal>
   </>;
 }

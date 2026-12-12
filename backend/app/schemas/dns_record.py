@@ -83,3 +83,7 @@ class DnsRecordRead(DatabaseModel):
     values: list[dict[str, Any]]
     created_at: datetime
     updated_at: datetime
+
+
+class BindImportRequest(DatabaseModel):
+    contents: str = Field(min_length=1, max_length=1_000_000)
