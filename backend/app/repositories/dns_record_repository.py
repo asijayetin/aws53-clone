@@ -33,6 +33,13 @@ class DnsRecordRepository:
         statement = select(func.count()).select_from(DnsRecord).where(DnsRecord.hosted_zone_id == zone_id)
         return int(self.db.scalar(statement) or 0)
 
+    def count_user_records_for_zone(self, zone_id: str) -> int:
+        statement = select(func.count()).select_from(DnsRecord).where(
+            DnsRecord.hosted_zone_id == zone_id,
+            DnsRecord.system_generated.is_(False),
+        )
+        return int(self.db.scalar(statement) or 0)
+
     def add(self, record: DnsRecord) -> DnsRecord:
         self.db.add(record)
         return record

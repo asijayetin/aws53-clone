@@ -1,9 +1,22 @@
 import { ApiError, apiRequest } from "./client";
 
-export const DNS_RECORD_TYPES = ["A", "AAAA", "CNAME", "TXT", "MX", "NS", "PTR", "SRV", "CAA"] as const;
+export const DNS_RECORD_TYPES = ["A", "AAAA", "CNAME", "TXT", "MX", "NS", "PTR", "SRV", "CAA", "SOA"] as const;
 export type DnsRecordType = typeof DNS_RECORD_TYPES[number];
-export interface DnsRecord { id: string; hosted_zone_id: string; name: string; type: DnsRecordType; ttl: number; values: Array<Record<string, string | number>>; created_at: string; updated_at: string }
-export interface DnsRecordInput { name: string; type: DnsRecordType; ttl: number; values: Array<Record<string, string | number>> }
+export const ROUTING_POLICIES = ["simple", "weighted", "latency", "failover"] as const;
+export type RoutingPolicy = typeof ROUTING_POLICIES[number];
+export type FailoverRole = "primary" | "secondary";
+export interface DnsRecord {
+  id: string; hosted_zone_id: string; name: string; type: DnsRecordType; ttl: number;
+  values: Array<Record<string, string | number>>; routing_policy: RoutingPolicy; set_identifier: string | null;
+  weight: number | null; region: string | null; failover_role: FailoverRole | null;
+  system_generated: boolean;
+  created_at: string; updated_at: string;
+}
+export interface DnsRecordInput {
+  name: string; type: DnsRecordType; ttl: number; values: Array<Record<string, string | number>>;
+  routing_policy?: RoutingPolicy; set_identifier?: string | null; weight?: number | null;
+  region?: string | null; failover_role?: FailoverRole | null;
+}
 interface PageResponse<T> { items: T[]; total: number; offset: number; limit: number }
 
 export async function listDnsRecords(zoneId: string): Promise<DnsRecord[]> {
@@ -31,6 +44,9 @@ export function createDnsRecords(zoneId: string, records: DnsRecordInput[]): Pro
     // Older API instances may not have the atomic bulk route yet. Fall back to
     // the original single-record endpoint so the create form remains usable.
     if (!(cause instanceof ApiError) || cause.status !== 405) throw cause;
+    if (records.some((record) => record.routing_policy && record.routing_policy !== "simple")) {
+      throw new ApiError("This API instance does not support routing policies yet. Restart or redeploy the updated backend.", 405);
+    }
     const created: DnsRecord[] = [];
     for (const record of records) created.push(await createDnsRecord(zoneId, record));
     return created;

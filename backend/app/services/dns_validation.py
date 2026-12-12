@@ -17,6 +17,7 @@ _RECORD_FIELDS = {
     DnsRecordType.MX: {"priority", "exchange"},
     DnsRecordType.SRV: {"priority", "weight", "port", "target"},
     DnsRecordType.CAA: {"flags", "tag", "value"},
+    DnsRecordType.SOA: {"mname", "rname", "serial", "refresh", "retry", "expire", "minimum"},
 }
 
 
@@ -125,6 +126,22 @@ def validate_record_values(record_type: DnsRecordType, values: list[dict[str, An
                 if not isinstance(value, str) or not value:
                     raise DomainValidationError("CAA value is required")
                 normalized.append({"flags": flags, "tag": tag, "value": value})
+            elif record_type == DnsRecordType.SOA:
+                if not isinstance(item["mname"], str) or not isinstance(item["rname"], str):
+                    raise DomainValidationError("SOA primary and responsible names must be DNS names")
+                numeric_fields = ("serial", "refresh", "retry", "expire", "minimum")
+                limits = {"serial": 4_294_967_295, "refresh": 2_147_483_647, "retry": 2_147_483_647, "expire": 2_147_483_647, "minimum": 2_147_483_647}
+                numbers: dict[str, int] = {}
+                for field in numeric_fields:
+                    number = item[field]
+                    if type(number) is not int or not 0 <= number <= limits[field]:
+                        raise DomainValidationError(f"SOA {field} must be between 0 and {limits[field]}")
+                    numbers[field] = number
+                normalized.append({
+                    "mname": _normalize_target(item["mname"]),
+                    "rname": _normalize_target(item["rname"]),
+                    **numbers,
+                })
         except (KeyError, TypeError, ValueError) as exc:
             if isinstance(exc, DomainValidationError):
                 raise

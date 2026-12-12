@@ -3,7 +3,7 @@ from typing import Any
 
 from pydantic import ConfigDict, Field, field_validator, model_validator
 
-from app.models.dns_record import DnsRecordType
+from app.models.dns_record import DnsRecordType, FailoverRole, RoutingPolicy
 from app.schemas.common import DatabaseModel
 
 _VALUE_FIELDS = {
@@ -16,6 +16,7 @@ _VALUE_FIELDS = {
     DnsRecordType.MX: {"priority", "exchange"},
     DnsRecordType.SRV: {"priority", "weight", "port", "target"},
     DnsRecordType.CAA: {"flags", "tag", "value"},
+    DnsRecordType.SOA: {"mname", "rname", "serial", "refresh", "retry", "expire", "minimum"},
 }
 
 
@@ -24,6 +25,11 @@ class RecordFieldsMixin:
     record_type: DnsRecordType = Field(alias="type")
     ttl: int = Field(ge=1, le=2_147_483_647)
     values: list[dict[str, Any]] = Field(min_length=1, max_length=100)
+    routing_policy: RoutingPolicy = RoutingPolicy.SIMPLE
+    set_identifier: str | None = Field(default=None, min_length=1, max_length=128)
+    weight: int | None = Field(default=None, ge=0, le=255)
+    region: str | None = Field(default=None, min_length=1, max_length=32)
+    failover_role: FailoverRole | None = None
 
     @field_validator("values")
     @classmethod
@@ -47,6 +53,11 @@ class RecordFieldsMixin:
             elif record_type == DnsRecordType.CAA:
                 if type(value["flags"]) is not int or not isinstance(value["tag"], str) or not isinstance(value["value"], str):
                     raise ValueError("CAA values require integer flags and string tag and value")
+            elif record_type == DnsRecordType.SOA:
+                if not isinstance(value["mname"], str) or not isinstance(value["rname"], str):
+                    raise ValueError("SOA values require string primary and responsible names")
+                if any(type(value[field]) is not int for field in ("serial", "refresh", "retry", "expire", "minimum")):
+                    raise ValueError("SOA serial and timers must be integers")
         return values
 
 
@@ -59,8 +70,13 @@ class DnsRecordUpdate(DatabaseModel):
     record_type: DnsRecordType | None = Field(default=None, alias="type")
     ttl: int | None = Field(default=None, ge=1, le=2_147_483_647)
     values: list[dict[str, Any]] | None = Field(default=None, min_length=1, max_length=100)
+    routing_policy: RoutingPolicy | None = None
+    set_identifier: str | None = Field(default=None, min_length=1, max_length=128)
+    weight: int | None = Field(default=None, ge=0, le=255)
+    region: str | None = Field(default=None, min_length=1, max_length=32)
+    failover_role: FailoverRole | None = None
 
-    @field_validator("name", "record_type", "ttl", "values", mode="before")
+    @field_validator("name", "record_type", "ttl", "values", "routing_policy", mode="before")
     @classmethod
     def reject_null_fields(cls, value):
         if value is None:
@@ -81,6 +97,12 @@ class DnsRecordRead(DatabaseModel):
     record_type: DnsRecordType = Field(alias="type")
     ttl: int
     values: list[dict[str, Any]]
+    routing_policy: RoutingPolicy
+    set_identifier: str | None
+    weight: int | None
+    region: str | None
+    failover_role: FailoverRole | None
+    system_generated: bool
     created_at: datetime
     updated_at: datetime
 

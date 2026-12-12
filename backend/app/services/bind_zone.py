@@ -177,7 +177,6 @@ def parse_bind_zone(contents: str, zone_name: str) -> list[DnsRecordCreate]:
 
         data = tokens[type_index + 1 :]
         if record_type not in _SUPPORTED:
-            # SOA and other unsupported metadata are ignored; supported records are imported.
             continue
         try:
             if record_type in {"A", "AAAA", "CNAME", "NS", "PTR"}:
@@ -197,6 +196,18 @@ def parse_bind_zone(contents: str, zone_name: str) -> list[DnsRecordCreate]:
                 if len(data) != 4:
                     raise ValueError
                 values = [{"priority": int(data[0]), "weight": int(data[1]), "port": int(data[2]), "target": _absolute_target(data[3], origin)}]
+            elif record_type == "SOA":
+                if len(data) != 7:
+                    raise ValueError
+                values = [{
+                    "mname": _absolute_target(data[0], origin),
+                    "rname": _absolute_target(data[1], origin),
+                    "serial": int(data[2]),
+                    "refresh": int(data[3]),
+                    "retry": int(data[4]),
+                    "expire": int(data[5]),
+                    "minimum": int(data[6]),
+                }]
             else:  # CAA
                 if len(data) != 3:
                     raise ValueError

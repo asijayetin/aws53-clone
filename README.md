@@ -51,7 +51,7 @@ The SQLite file is created at `backend/data/route53.db` by the migration command
 - `GET /api/healthz` checks that FastAPI can execute a query through the configured SQLite connection.
 - `POST /api/auth/login`, `POST /api/auth/logout`, and `GET /api/auth/session` manage a signed, HTTP-only session cookie. Default mock credentials are `demo` / `demo`; override them with `DEMO_USERNAME` and `DEMO_PASSWORD`.
 - Authenticated `/api/hosted-zones` routes provide list/search/pagination and CRUD.
-- Authenticated `/api/hosted-zones/{zone_id}/records` routes provide list/search/pagination and CRUD for A, AAAA, CNAME, TXT, MX, NS, PTR, SRV, and CAA.
+- Authenticated `/api/hosted-zones/{zone_id}/records` routes provide list/search/pagination and CRUD for A, AAAA, CNAME, TXT, MX, NS, SOA, PTR, SRV, and CAA. SOA and apex NS sets are zone-managed and can be updated by importing a BIND zone file.
 - Authenticated `POST /api/hosted-zones/{zone_id}/records/bulk` validates and creates multiple record sets in one transaction for the Route 53 quick-create workflow.
 - Authenticated `POST /api/hosted-zones/{zone_id}/records/import-bind` imports supported records from a BIND zone file, skipping zone metadata and unsupported record types.
 - Authenticated `GET /api/hosted-zones/{zone_id}/export?format=json|bind` downloads a hosted zone and its records as JSON or a BIND zone file.
@@ -69,8 +69,8 @@ The SQLite file is created at `backend/data/route53.db` by the migration command
 ## Database schema
 
 - `hosted_zones`: UUID primary key, normalized domain name, public/private zone type, optional description, and creation/update timestamps. Zone name and type are unique together.
-- `dns_records`: UUID primary key, hosted-zone foreign key, normalized record name, type, TTL, JSON resource values, and timestamps. A zone/name/type set is unique; TTL has a database constraint; deleting the parent zone cascades.
-- JSON values hold the type-specific fields (for example, MX priority/exchange or SRV priority/weight/port/target). The API validates field structure, addresses, targets, TTL, zone boundaries, CNAME rules, and duplicate sets.
+- `dns_records`: UUID primary key, hosted-zone foreign key, normalized record name, type, TTL, JSON resource values, routing-policy metadata, system-generated flag, and timestamps. TTL and routing fields have database constraints; deleting the parent zone cascades after user-created records have been removed.
+- JSON values hold type-specific fields (for example, MX priority/exchange, SRV priority/weight/port/target, and SOA primary/responsible names plus serial/timers). Newly created zones receive simulated zone-managed NS and SOA sets; they are protected from direct edits/deletes. The API validates field structure, addresses, targets, TTL, zone boundaries, apex rules, CNAME rules, and duplicate sets.
 
 ## Backend tests
 

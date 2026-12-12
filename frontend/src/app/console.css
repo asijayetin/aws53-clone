@@ -140,6 +140,8 @@ a { color: inherit; text-decoration: none; }
 .zone-summary-grid dd { margin: 0; overflow-wrap: anywhere; font-size: 12px; }
 .records-panel { margin-bottom: 24px; }
 .record-values { display: block; max-width: 440px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.system-record-badge { display: inline-block; margin-left: 8px; padding: 2px 6px; border: 1px solid var(--border-color, #8795a5); border-radius: 10px; color: var(--muted-text, #536171); font-size: 10px; white-space: nowrap; }
+.muted-text { color: var(--muted-text, #536171); font-size: 12px; }
 .managed-label { color: var(--text-secondary); font-size: 10px; }
 .record-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .record-value-note { margin: -7px 0 0; color: var(--text-secondary); font-size: 10px; line-height: 1.5; }
@@ -282,6 +284,7 @@ kbd { display: inline-block; min-width: 23px; padding: 3px 6px; color: var(--tex
   .resource-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dashboard-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; }
   .record-create-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .record-policy-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .table-toolbar { flex-wrap: wrap; }
   .table-toolbar .search-control { width: auto; flex: 1 1 250px; }
 }
@@ -313,6 +316,7 @@ kbd { display: inline-block; min-width: 23px; padding: 3px 6px; color: var(--tex
   .data-table th, .data-table td { padding-right: 11px; padding-left: 11px; }
   .zone-type-options { grid-template-columns: 1fr; }
   .record-create-grid { grid-template-columns: 1fr; }
+  .record-policy-fields { grid-template-columns: 1fr; }
   .signin-card { max-width: 360px; }
 }
 
@@ -460,6 +464,8 @@ html[data-theme="dark"] kbd { color: #f2f3f3; background: #293440; border-color:
 .record-create-card-heading h2 { margin: 0; font-size: 13px; }
 .record-create-grid { display: grid; grid-template-columns: minmax(210px, 1fr) minmax(180px, 1fr) minmax(200px, 1.6fr) minmax(155px, .7fr); align-items: start; gap: 14px; padding: 18px; }
 .record-create-grid .workflow-field { max-width: none; }
+.record-policy-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 14px; padding: 0 18px 18px; }
+.record-policy-fields .workflow-field { max-width: none; }
 .record-value-field textarea { min-height: 92px; }
 .record-ttl-field input { max-width: 180px; }
 .record-name-control { display: grid; grid-template-columns: minmax(60px, .6fr) minmax(max-content, 1fr); align-items: center; gap: 8px; }

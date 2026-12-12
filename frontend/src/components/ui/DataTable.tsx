@@ -20,6 +20,7 @@ interface DataTableProps<T> {
   rows: T[];
   columns: DataColumn<T>[];
   rowKey?: (row: T) => string;
+  isSelectable?: (row: T) => boolean;
   searchText: (row: T) => string;
   filters?: DataFilter<T>[];
   pageSize?: number;
@@ -34,6 +35,7 @@ export function DataTable<T>({
   rows,
   columns,
   rowKey,
+  isSelectable,
   searchText,
   filters = [],
   pageSize = 10,
@@ -60,7 +62,8 @@ export function DataTable<T>({
 
   const pageCount = Math.ceil(filteredRows.length / pageSize);
   const visibleRows = filteredRows.slice(page * pageSize, (page + 1) * pageSize);
-  const visibleIds = rowKey ? visibleRows.map(rowKey) : [];
+  const selectableRows = isSelectable ? visibleRows.filter(isSelectable) : visibleRows;
+  const visibleIds = rowKey ? selectableRows.map(rowKey) : [];
   const selected = new Set(selection?.selectedIds ?? []);
   const allVisibleSelected = visibleIds.length > 0 && visibleIds.every((id) => selected.has(id));
 
@@ -132,7 +135,7 @@ export function DataTable<T>({
           </thead>
           <tbody>
             {visibleRows.length ? visibleRows.map((row, index) => (
-              <tr key={rowKey ? rowKey(row) : index}>{selection && rowKey ? <td className="selection-cell"><input type="checkbox" checked={selected.has(rowKey(row))} aria-label={`Select ${ariaLabel.toLocaleLowerCase()} row ${index + 1}`} onChange={(event) => toggleRowSelection(rowKey(row), event.target.checked)} /></td> : null}{columns.map((column) => <td key={column.key}>{column.render(row)}</td>)}</tr>
+              <tr key={rowKey ? rowKey(row) : index}>{selection && rowKey ? <td className="selection-cell"><input type="checkbox" checked={selected.has(rowKey(row))} disabled={isSelectable ? !isSelectable(row) : false} aria-label={`Select ${ariaLabel.toLocaleLowerCase()} row ${index + 1}`} onChange={(event) => toggleRowSelection(rowKey(row), event.target.checked)} /></td> : null}{columns.map((column) => <td key={column.key}>{column.render(row)}</td>)}</tr>
             )) : (
               <tr>
                 <td colSpan={columns.length + (selection ? 1 : 0)}>
