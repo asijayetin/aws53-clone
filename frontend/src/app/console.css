@@ -118,16 +118,20 @@ a { color: inherit; text-decoration: none; }
   gap: 6px;
   height: 28px;
   padding: 0 8px;
-  color: #f2f3f3;
-  background: transparent;
-  border: 0;
+  color: #ffffff;
+  background: #253648;
+  border: 1px solid #526477;
   border-radius: 4px;
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
 }
-.services-trigger:hover { background: var(--aws-navy-hover); }
+.services-trigger:hover,
+.services-trigger[aria-expanded="true"] { background: #354b61; border-color: #8aa3bc; }
+.services-trigger:active { background: #1d2b3a; }
+.services-trigger:focus-visible,
+.header-signout-button:focus-visible { outline: 2px solid #67b8ff; outline-offset: 2px; }
 .services-trigger-grid {
   display: grid;
   grid-template-columns: repeat(3, 3px);
@@ -244,16 +248,18 @@ a { color: inherit; text-decoration: none; }
   align-items: center;
   justify-content: center;
   padding: 0 10px;
-  color: #f2f3f3;
-  background: transparent;
-  border: 1px solid var(--aws-navy-border);
+  color: #16191f;
+  background: #ff9900;
+  border: 1px solid #ff9900;
   border-radius: 3px;
   cursor: pointer;
   font-size: 12px;
+  font-weight: 700;
   white-space: nowrap;
 }
-.header-signout-button:hover:not(:disabled) { background: var(--aws-navy-hover); border-color: #8795a5; }
-.header-signout-button:disabled { cursor: wait; opacity: 0.7; }
+.header-signout-button:hover:not(:disabled) { background: #ffb84d; border-color: #ffb84d; }
+.header-signout-button:active:not(:disabled) { background: #e47911; border-color: #e47911; }
+.header-signout-button:disabled { cursor: wait; opacity: 0.85; }
 .header-status-pill {
   display: inline-flex;
   align-items: center;
