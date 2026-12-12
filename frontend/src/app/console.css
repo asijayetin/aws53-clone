@@ -1699,9 +1699,10 @@ kbd { display: inline-block; min-width: 23px; padding: 2px 6px; color: var(--tex
   html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
   .console-subbar .subbar-nav-toggle { display: none; }
   .console-app, .console-body, .console-main, .console-content { width: 100%; min-width: 0; }
-  .console-header { width: 100%; min-width: 0; height: 48px; gap: 5px; padding: 0 8px; }
+  .console-header { width: 100%; min-width: 0; height: 48px; gap: 8px; padding: 0 8px; }
   .console-header .console-brand { padding: 0 2px; }
-  .console-header .services-trigger { gap: 4px; padding: 0 6px; font-size: 11px; }
+  .console-header .services-trigger { width: 30px; justify-content: center; gap: 0; padding: 0; }
+  .console-header .services-trigger > span:last-child { display: none; }
   .console-header .global-search-wrap { display: none; }
   .console-header .global-search-wrap.mobile-search-open {
     position: absolute;
@@ -1730,7 +1731,6 @@ kbd { display: inline-block; min-width: 23px; padding: 2px 6px; color: var(--tex
   }
   .console-header .mobile-search-toggle:hover,
   .console-header .mobile-search-toggle[aria-expanded="true"] { background: var(--aws-navy-hover); color: #ffffff; }
-  .console-header .header-spacer { display: none; }
   .console-header .header-mobile-hide { display: none; }
   .console-header .header-signout-button { flex: 0 0 auto; padding: 0 7px; font-size: 11px; white-space: nowrap; }
   .console-subbar { top: 48px; height: 40px; padding: 0 10px; }

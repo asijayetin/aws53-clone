@@ -212,7 +212,7 @@ export function AppHeader({ onMenuClick, onHelpClick }: { onMenuClick: () => voi
       <div className="header-spacer" />
 
       <button
-        className="header-icon-btn"
+        className="header-icon-btn header-mobile-hide"
         type="button"
         aria-label="AWS CloudShell"
         title="CloudShell"
