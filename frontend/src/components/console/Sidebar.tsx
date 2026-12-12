@@ -6,29 +6,10 @@ const navigationGroups: Array<{ label: string; items: NavigationItem[] }> = [
   { label: "Route 53", items: [
     { label: "Dashboard", href: "/dashboard", icon: "dashboard" },
     { label: "Hosted zones", href: "/hosted-zones", icon: "zones" },
+    { label: "Traffic policies", href: "/traffic-policies", icon: "policies" },
     { label: "Health checks", href: "/health-checks", icon: "health" },
   ] },
-  { label: "IP-based routing", items: [
-    { label: "CIDR collections", href: "/features/cidr-collections", icon: "policies" },
-  ] },
-  { label: "Traffic flow", items: [
-    { label: "Traffic policies", href: "/traffic-policies", icon: "policies" },
-    { label: "Policy records", href: "/features/policy-records", icon: "zones" },
-  ] },
-  { label: "Domains", items: [
-    { label: "Registered domains", href: "/features/registered-domains", icon: "globe" },
-    { label: "Pending requests", href: "/features/pending-requests", icon: "clock" },
-  ] },
-  { label: "Resolver", items: [
-    { label: "VPCs", href: "/features/vpcs", icon: "resolver" },
-    { label: "Inbound endpoints", href: "/features/inbound-endpoints", icon: "resolver" },
-    { label: "Outbound endpoints", href: "/features/outbound-endpoints", icon: "resolver" },
-    { label: "Rules", href: "/features/resolver-rules", icon: "policies" },
-    { label: "Query logging", href: "/features/query-logging", icon: "search" },
-  ] },
-  { label: "DNS Firewall", items: [
-    { label: "Rule groups", href: "/features/firewall-rule-groups", icon: "health" },
-  ] },
+  { label: "Resolver", items: [{ label: "Resolver", href: "/resolver", icon: "resolver" }] },
   { label: "Profiles", items: [{ label: "Profiles", href: "/profiles", icon: "profiles" }] },
 ];
 
