@@ -17,8 +17,11 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
   if (!response.ok) {
     let message = `Request failed (${response.status})`;
     try {
-      const body = await response.json() as { detail?: string };
-      if (body.detail) message = body.detail;
+      const body = await response.json() as { detail?: unknown };
+      if (typeof body.detail === "string") message = body.detail;
+      else if (Array.isArray(body.detail)) {
+        message = body.detail.map((item) => typeof item === "object" && item && "msg" in item ? String(item.msg) : String(item)).join("; ");
+      }
     } catch { /* Keep the HTTP status message when the response has no JSON body. */ }
     throw new ApiError(message, response.status);
   }

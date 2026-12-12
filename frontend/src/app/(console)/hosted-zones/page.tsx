@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { DataTable, type DataColumn, type DataFilter } from "@/components/ui/DataTable";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Modal } from "@/components/ui/Modal";
@@ -72,7 +73,7 @@ export default function HostedZonesPage() {
   }
 
   const columns = useMemo<DataColumn<HostedZone>[]>(() => [
-    { key: "name", header: "Domain name", render: (zone) => <button type="button" className="table-link link-button" onClick={() => openDialog("view", zone)}>{zone.name}</button> },
+    { key: "name", header: "Domain name", render: (zone) => <Link className="table-link" href={`/hosted-zones/${encodeURIComponent(zone.id)}`}>{zone.name}</Link> },
     { key: "id", header: "Hosted zone ID", render: (zone) => <span className="mono-text">{zone.id}</span> },
     { key: "zone_type", header: "Type", render: (zone) => zone.zone_type === "public" ? "Public hosted zone" : "Private hosted zone" },
     { key: "record_count", header: "Record count", render: (zone) => zone.record_count.toLocaleString() },

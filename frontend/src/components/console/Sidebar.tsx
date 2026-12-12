@@ -38,7 +38,7 @@ export function Sidebar({ pathname, open, onNavigate }: { pathname: string; open
             <section className="nav-group" key={group.label} aria-label={group.label}>
               <h2>{group.label}</h2>
               {group.items.map((item) => {
-                const active = pathname === item.href || (item.href !== "/hosted-zones" && pathname.startsWith(`${item.href}/`));
+                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
                 return (
                   <Link
                     className={`nav-link${active ? " nav-link-active" : ""}`}

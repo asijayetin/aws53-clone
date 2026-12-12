@@ -105,6 +105,22 @@ a { color: inherit; text-decoration: none; }
 .zone-details { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 13px 16px; margin: 0; font-size: 12px; }
 .zone-details dt { color: var(--text-secondary); }
 .zone-details dd { min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--text-primary); }
+.zone-detail-back { margin: 0 0 12px; font-size: 12px; }
+.zone-detail-back a { color: var(--aws-blue); }
+.zone-detail-back a:hover { text-decoration: underline; }
+.zone-summary-panel { margin-bottom: 18px; }
+.zone-summary-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 17px 18px; border-bottom: 1px solid var(--border); }
+.zone-summary-title h2 { margin: 0; font-size: 15px; }
+.zone-summary-title p { margin: 5px 0 0; color: var(--text-secondary); font-size: 11px; }
+.zone-description { color: var(--text-secondary); font-size: 11px; }
+.zone-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; margin: 0; padding: 15px 18px; }
+.zone-summary-grid dt { margin-bottom: 6px; color: var(--text-secondary); font-size: 10px; }
+.zone-summary-grid dd { margin: 0; overflow-wrap: anywhere; font-size: 12px; }
+.records-panel { margin-bottom: 24px; }
+.record-values { display: block; max-width: 440px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.managed-label { color: var(--text-secondary); font-size: 10px; }
+.record-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.record-value-note { margin: -7px 0 0; color: var(--text-secondary); font-size: 10px; line-height: 1.5; }
 .delete-confirmation p { color: #354150; font-size: 12px; line-height: 1.55; }
 .delete-confirmation p:first-child { margin-top: 0; }
 
@@ -181,6 +197,9 @@ a { color: inherit; text-decoration: none; }
   .console-content { margin-top: 4px; }
   .page-header h1 { font-size: 23px; }
   .page-header p { font-size: 12px; }
+  .zone-summary-title { flex-direction: column; }
+  .zone-summary-grid { grid-template-columns: 1fr; }
+  .record-form-row { grid-template-columns: 1fr; }
   .table-toolbar { flex-wrap: wrap; padding: 10px; }
   .search-control { width: 100%; }
   .table-result-count { margin-left: auto; }
