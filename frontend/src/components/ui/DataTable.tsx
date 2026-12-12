@@ -19,6 +19,7 @@ interface DataTableProps<T> {
   ariaLabel: string;
   rows: T[];
   columns: DataColumn<T>[];
+  rowKey?: (row: T) => string;
   searchText: (row: T) => string;
   filters?: DataFilter<T>[];
   pageSize?: number;
@@ -30,6 +31,7 @@ export function DataTable<T>({
   ariaLabel,
   rows,
   columns,
+  rowKey,
   searchText,
   filters = [],
   pageSize = 10,
@@ -104,14 +106,14 @@ export function DataTable<T>({
           </thead>
           <tbody>
             {visibleRows.length ? visibleRows.map((row, index) => (
-              <tr key={index}>{columns.map((column) => <td key={column.key}>{column.render(row)}</td>)}</tr>
+              <tr key={rowKey ? rowKey(row) : index}>{columns.map((column) => <td key={column.key}>{column.render(row)}</td>)}</tr>
             )) : (
               <tr>
                 <td colSpan={columns.length}>
                   <div className="table-empty-state">
                     <div className="empty-state-icon"><ConsoleIcon name="zones" size={22} /></div>
-                    <strong>{search || Object.values(selectedFilters).some(Boolean) ? "No matching hosted zones" : emptyTitle}</strong>
-                    <p>{search || Object.values(selectedFilters).some(Boolean) ? "Change or clear your search and filters." : emptyDescription}</p>
+                    <strong>{search || Object.values(selectedFilters).some(Boolean) ? `No matching ${ariaLabel.toLocaleLowerCase()}` : emptyTitle}</strong>
+                    <p>{search || Object.values(selectedFilters).some(Boolean) ? "Change your search or clear the selected filters." : emptyDescription}</p>
                   </div>
                 </td>
               </tr>

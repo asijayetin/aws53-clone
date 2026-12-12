@@ -7,8 +7,16 @@ export interface DnsRecordInput { name: string; type: DnsRecordType; ttl: number
 interface PageResponse<T> { items: T[]; total: number; offset: number; limit: number }
 
 export async function listDnsRecords(zoneId: string): Promise<DnsRecord[]> {
-  const result = await apiRequest<PageResponse<DnsRecord>>(`/hosted-zones/${encodeURIComponent(zoneId)}/records?limit=100`);
-  return result.items;
+  const pageSize = 100;
+  const items: DnsRecord[] = [];
+  let total = Number.POSITIVE_INFINITY;
+  while (items.length < total) {
+    const result = await apiRequest<PageResponse<DnsRecord>>(`/hosted-zones/${encodeURIComponent(zoneId)}/records?limit=${pageSize}&offset=${items.length}`);
+    items.push(...result.items);
+    total = result.total;
+    if (result.items.length === 0) break;
+  }
+  return items;
 }
 
 export function createDnsRecord(zoneId: string, input: DnsRecordInput): Promise<DnsRecord> {

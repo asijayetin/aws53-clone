@@ -14,8 +14,16 @@ interface PageResponse<T> { items: T[]; total: number; offset: number; limit: nu
 export interface HostedZoneInput { name: string; zone_type: "public" | "private"; description: string | null }
 
 export async function listHostedZones(): Promise<HostedZone[]> {
-  const result = await apiRequest<PageResponse<HostedZone>>("/hosted-zones?limit=100");
-  return result.items;
+  const pageSize = 100;
+  const items: HostedZone[] = [];
+  let total = Number.POSITIVE_INFINITY;
+  while (items.length < total) {
+    const result = await apiRequest<PageResponse<HostedZone>>(`/hosted-zones?limit=${pageSize}&offset=${items.length}`);
+    items.push(...result.items);
+    total = result.total;
+    if (result.items.length === 0) break;
+  }
+  return items;
 }
 
 export function createHostedZone(input: HostedZoneInput): Promise<HostedZone> {

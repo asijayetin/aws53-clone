@@ -137,7 +137,7 @@ export function HostedZoneDetail({ zoneId }: { zoneId: string }) {
       </section>
       <section className="console-panel records-panel">
         <div className="panel-heading"><div><h2>Records ({records.length})</h2><p>DNS records associated with {zone.name}</p></div><button className="primary-button" type="button" onClick={() => openDialog("create")}>Create record</button></div>
-        {loading ? <p className="loading-message" role="status">Loading records…</p> : <DataTable ariaLabel="DNS records" rows={records} columns={columns} searchText={(record) => `${record.name} ${record.type} ${JSON.stringify(record.values)}`} filters={filters} emptyTitle="No records found" emptyDescription="Create a DNS record to define how traffic is routed for this domain." />}
+        {loading ? <p className="loading-message" role="status">Loading records…</p> : <DataTable ariaLabel="DNS records" rows={records} columns={columns} rowKey={(record) => record.id} searchText={(record) => `${record.name} ${record.type} ${JSON.stringify(record.values)}`} filters={filters} emptyTitle="No records found" emptyDescription="Create a DNS record to define how traffic is routed for this domain." />}
       </section>
     </> : null}
 
