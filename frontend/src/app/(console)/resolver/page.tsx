@@ -1,5 +1,5 @@
-import { ComingSoonPage } from "@/components/console/ComingSoonPage";
+import { ResolverOverviewPage } from "@/components/console/ResourceSectionPage";
 
 export default function ResolverRoute() {
-  return <ComingSoonPage title="Resolver" />;
+  return <ResolverOverviewPage />;
 }

@@ -18,6 +18,9 @@ const consoleLinks = [
   { label: "Create hosted zone", href: "/hosted-zones/new", group: "DNS management" },
   { label: "Health checks", href: "/health-checks", group: "Availability" },
   { label: "Traffic policies", href: "/traffic-policies", group: "Traffic flow" },
+  { label: "Policy records", href: "/traffic-policies/policy-records", group: "Traffic flow" },
+  { label: "CIDR collections", href: "/ip-based-routing/cidr-collections", group: "IP-based routing" },
+  { label: "Registered domains", href: "/domains/registered", group: "Domains" },
   { label: "Resolver", href: "/resolver", group: "Resolver" },
   { label: "Profiles", href: "/profiles", group: "Route 53" },
 ];
