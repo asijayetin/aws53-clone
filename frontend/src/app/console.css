@@ -1666,16 +1666,20 @@ kbd { display: inline-block; min-width: 23px; padding: 2px 6px; color: var(--tex
 /* Responsive */
 @media (max-width: 960px) {
   .header-menu-button { display: grid; }
-  .console-body.sidebar-collapsed .console-sidebar { width: 224px; flex-basis: 224px; overflow-y: auto; }
+  .console-body.sidebar-collapsed .console-sidebar {
+    width: min(300px, calc(100vw - 48px));
+    flex-basis: min(300px, calc(100vw - 48px));
+    overflow-y: auto;
+  }
   .console-sidebar {
     position: fixed;
     z-index: 45;
     top: 80px;
     bottom: 0;
     left: 0;
-    width: 224px;
+    width: min(300px, calc(100vw - 48px));
     height: calc(100vh - 80px);
-    flex-basis: 224px;
+    flex-basis: min(300px, calc(100vw - 48px));
     transform: translateX(-100%);
     transition: transform 0.18s ease-out;
   }
