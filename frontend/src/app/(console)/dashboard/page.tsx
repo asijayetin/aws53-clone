@@ -11,64 +11,208 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const recordCount = useMemo(() => zones.reduce((total, zone) => total + zone.record_count, 0), [zones]);
-  const dashboardCards = [
+  const publicCount = useMemo(() => zones.filter((zone) => zone.zone_type === "public").length, [zones]);
+  const privateCount = useMemo(() => zones.filter((zone) => zone.zone_type === "private").length, [zones]);
+
+  const featureCards = [
     {
-      title: "Hosted zones", value: loading ? "—" : zones.length.toLocaleString(), valueLabel: "zones in this account",
-      description: "Create zones and manage the DNS records that route traffic for your domains.", href: "/hosted-zones", action: "Manage hosted zones", connected: true,
+      title: "Hosted zones",
+      description: "Manage DNS records that route internet and VPC traffic for your domains.",
+      href: "/hosted-zones",
+      action: "View hosted zones",
+      status: loading ? "Loading…" : `${zones.length} active`,
     },
     {
-      title: "Traffic policies", value: "Mock section", valueLabel: "No API data",
-      description: "Traffic policies are represented as an assignment placeholder.", href: "/traffic-policies", action: "View traffic policies", connected: false,
+      title: "Health checks",
+      description: "Monitor endpoint availability and configure DNS failover readiness.",
+      href: "/health-checks",
+      action: "View health checks",
+      status: "Simulated preview",
     },
     {
-      title: "Health checks", value: "Mock section", valueLabel: "No API data",
-      description: "Health checks are represented as an assignment placeholder.", href: "/health-checks", action: "View health checks", connected: false,
+      title: "Traffic flow",
+      description: "Build visual routing trees with traffic policies and policy records.",
+      href: "/traffic-policies",
+      action: "View traffic policies",
+      status: "Simulated preview",
     },
     {
-      title: "Resolver", value: "Mock section", valueLabel: "No API data",
-      description: "Open the Resolver section and its sample console pages.", href: "/resolver", action: "Open Resolver", connected: false,
+      title: "Resolver",
+      description: "Configure inbound/outbound endpoints, forwarding rules, and VPC associations.",
+      href: "/resolver",
+      action: "Open Resolver",
+      status: "Simulated preview",
     },
     {
-      title: "Profiles", value: "Mock section", valueLabel: "No API data",
-      description: "Profiles are shown as an assignment placeholder.", href: "/profiles", action: "View profiles", connected: false,
+      title: "Registered domains",
+      description: "Review domain registration lifecycle, auto-renewal, and transfer requests.",
+      href: "/domains/registered",
+      action: "View domains",
+      status: "Simulated preview",
+    },
+    {
+      title: "Route 53 Profiles",
+      description: "Share baseline DNS Firewall and Resolver configurations across VPCs.",
+      href: "/profiles",
+      action: "View profiles",
+      status: "Simulated preview",
     },
   ];
 
   useEffect(() => {
     let active = true;
-    listHostedZones().then((items) => { if (active) setZones(items); })
-      .catch((cause: unknown) => { if (active) setError(cause instanceof ApiError ? cause.message : "Could not load Route 53 resources."); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+    listHostedZones()
+      .then((items) => {
+        if (active) setZones(items);
+      })
+      .catch((cause: unknown) => {
+        if (active) setError(cause instanceof ApiError ? cause.message : "Could not load Route 53 resources.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  return <>
-    <PageHeader title="Route 53 dashboard" description="Monitor your hosted zones and DNS records, and open the tools you use most." />
-    <section className="dashboard-feature-grid" aria-label="Route 53 service overview">
-      {dashboardCards.map((card) => <article className="console-panel dashboard-feature-card" key={card.title}>
-        <h2>{card.title}</h2>
-        <strong className={card.connected ? "dashboard-card-value" : "dashboard-card-placeholder"}>{card.value}</strong>
-        <span className="dashboard-card-value-label">{card.valueLabel}</span>
-        <span className="dashboard-feature-description">{card.description}</span>
-        <Link className="secondary-button dashboard-card-action" href={card.href}>{card.action}</Link>
-      </article>)}
-    </section>
+  return (
+    <>
+      <PageHeader
+        title="Route 53 dashboard"
+        description="Amazon Route 53 is a scalable Domain Name System (DNS) web service. Manage hosted zones, DNS records, and routing policies."
+        actions={
+          <Link className="primary-button" href="/hosted-zones/new">
+            Create hosted zone
+          </Link>
+        }
+      />
 
-    <section className="dashboard-quick-counts" aria-label="DNS resource counts">
-      <span>{loading ? "—" : recordCount.toLocaleString()} DNS records</span><span>{loading ? "—" : zones.filter((zone) => zone.zone_type === "public").length.toLocaleString()} public zones</span><span>{loading ? "—" : zones.filter((zone) => zone.zone_type === "private").length.toLocaleString()} private zones</span>
-    </section>
+      {error ? (
+        <div className="inline-error" role="alert" style={{ marginLeft: 0, marginRight: 0 }}>
+          <strong>Could not load dashboard resources</strong>
+          <p>{error}</p>
+          <button className="secondary-button" type="button" onClick={() => window.location.reload()}>
+            Retry
+          </button>
+        </div>
+      ) : null}
 
-    {error ? <div className="inline-error" role="alert"><strong>Could not load dashboard resources</strong><p>{error}</p><button className="secondary-button" type="button" onClick={() => window.location.reload()}>Retry</button></div> : null}
+      <section className="dashboard-grid" aria-label="DNS management summary">
+        <article className="console-panel dashboard-card">
+          <h2>DNS management</h2>
+          <p className="dashboard-card-sub">Persisted hosted zones and DNS records in this account</p>
+          <div className="dashboard-metrics-row">
+            <div className="dashboard-metric-item">
+              <span>Hosted zones</span>
+              <strong>{loading ? "—" : zones.length.toLocaleString()}</strong>
+            </div>
+            <div className="dashboard-metric-item">
+              <span>Public / Private</span>
+              <strong>{loading ? "—" : `${publicCount} / ${privateCount}`}</strong>
+            </div>
+            <div className="dashboard-metric-item">
+              <span>DNS records</span>
+              <strong>{loading ? "—" : recordCount.toLocaleString()}</strong>
+            </div>
+          </div>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <Link className="primary-button" href="/hosted-zones/new">
+              Create hosted zone
+            </Link>
+            <Link className="secondary-button" href="/hosted-zones">
+              Manage hosted zones
+            </Link>
+          </div>
+        </article>
 
-    <section className="console-panel dashboard-zones-panel">
-      <div className="panel-heading"><div><h2>Hosted zones</h2><p>Your most recently updated zones and their record counts.</p></div><Link className="primary-button dashboard-action" href="/hosted-zones">Manage hosted zones</Link></div>
-      {loading ? <p className="loading-message" role="status">Loading Route 53 resources…</p> : zones.length === 0 ? (
-        <div className="dashboard-empty"><strong>No hosted zones yet</strong><p>Create a hosted zone to start managing DNS records. Demo data may reset when the free API service restarts.</p><Link className="primary-button dashboard-action" href="/hosted-zones">Open hosted zones</Link></div>
-      ) : (
-        <div className="table-scroll"><table className="dashboard-zone-table"><thead><tr><th>Domain name</th><th>Type</th><th>Records</th><th>Description</th></tr></thead><tbody>
-          {zones.slice(0, 8).map((zone) => <tr key={zone.id}><td><Link className="table-link" href={`/hosted-zones/${encodeURIComponent(zone.id)}`}>{zone.name}</Link></td><td>{zone.zone_type === "public" ? "Public hosted zone" : "Private hosted zone"}</td><td>{zone.record_count}</td><td>{zone.description || "—"}</td></tr>)}
-        </tbody></table></div>
-      )}
-    </section>
-  </>;
+        <article className="console-panel dashboard-card">
+          <h2>Get started with Route 53</h2>
+          <p className="dashboard-card-sub">Common DNS routing workflows and console capabilities</p>
+          <ul style={{ margin: "0 0 14px", paddingLeft: 18, fontSize: 13, lineHeight: 1.65, color: "var(--text-secondary)" }}>
+            <li>Create public or private hosted zones with automatic NS and SOA records.</li>
+            <li>Add A, AAAA, CNAME, TXT, MX, NS, PTR, SRV, and CAA records.</li>
+            <li>Configure Simple, Weighted, Latency, or Failover routing policies.</li>
+            <li>Import BIND zone files or export zones in JSON or BIND format.</li>
+          </ul>
+          <Link className="aws-info-link" href="/hosted-zones">
+            Go to Hosted zones ›
+          </Link>
+        </article>
+      </section>
+
+      <section className="dashboard-service-tiles" aria-label="Route 53 features">
+        {featureCards.map((card) => (
+          <article className="console-panel dashboard-service-tile" key={card.title}>
+            <div>
+              <h3>{card.title}</h3>
+              <p>{card.description}</p>
+            </div>
+            <div className="dashboard-tile-footer">
+              <span className="muted-text">{card.status}</span>
+              <Link className="secondary-button compact-button" href={card.href}>
+                {card.action}
+              </Link>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section className="console-panel dashboard-zones-panel">
+        <div className="panel-heading">
+          <div>
+            <h2>Hosted zones ({loading ? "…" : zones.length})</h2>
+            <p>Domains hosted in Route 53 and their persisted record counts.</p>
+          </div>
+          <Link className="secondary-button" href="/hosted-zones">
+            View all hosted zones
+          </Link>
+        </div>
+        {loading ? (
+          <p className="loading-message" role="status">
+            Loading Route 53 resources…
+          </p>
+        ) : zones.length === 0 ? (
+          <div className="dashboard-empty">
+            <strong>No hosted zones</strong>
+            <p>Create a hosted zone to start managing DNS records for a domain.</p>
+            <Link className="primary-button" href="/hosted-zones/new">
+              Create hosted zone
+            </Link>
+          </div>
+        ) : (
+          <div className="table-scroll">
+            <table className="dashboard-zone-table">
+              <thead>
+                <tr>
+                  <th>Hosted zone name</th>
+                  <th>Type</th>
+                  <th>Created by</th>
+                  <th>Record count</th>
+                  <th>Description</th>
+                  <th>Hosted zone ID</th>
+                </tr>
+              </thead>
+              <tbody>
+                {zones.slice(0, 8).map((zone) => (
+                  <tr key={zone.id}>
+                    <td>
+                      <Link className="table-link" href={`/hosted-zones/${encodeURIComponent(zone.id)}`}>
+                        {zone.name}
+                      </Link>
+                    </td>
+                    <td>{zone.zone_type === "public" ? "Public" : "Private"}</td>
+                    <td>Route 53</td>
+                    <td>{zone.record_count.toLocaleString()}</td>
+                    <td>{zone.description || "—"}</td>
+                    <td className="mono-text">{zone.id}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </>
+  );
 }
