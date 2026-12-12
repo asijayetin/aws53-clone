@@ -12,12 +12,14 @@ const navigationGroups: NavigationGroup[] = [
     { label: "Dashboard", href: "/dashboard", icon: "dashboard" },
     { label: "Hosted zones", href: "/hosted-zones", icon: "zones" },
     { label: "Health checks", href: "/health-checks", icon: "health" },
+    { label: "Traffic policies", href: "/traffic-policies", icon: "policies" },
+    { label: "Resolver", href: "/resolver", icon: "resolver" },
+    { label: "Profiles", href: "/profiles", icon: "profiles" },
   ] },
   { label: "IP-based routing", items: [
     { label: "CIDR collections", href: "/ip-based-routing/cidr-collections", icon: "routing" },
   ] },
   { label: "Traffic flow", items: [
-    { label: "Traffic policies", href: "/traffic-policies", icon: "policies" },
     { label: "Policy records", href: "/traffic-policies/policy-records", icon: "policies" },
   ] },
   { label: "Domains", items: [
@@ -34,9 +36,6 @@ const navigationGroups: NavigationGroup[] = [
   { label: "DNS Firewall", items: [
     { label: "Rule groups", href: "/dns-firewall/rule-groups", icon: "shield" },
   ] },
-  { label: "Profiles", items: [
-    { label: "Profiles", href: "/profiles", icon: "profiles" },
-  ] },
 ];
 
 function groupHasActiveRoute(group: NavigationGroup, pathname: string) {
@@ -44,7 +43,9 @@ function groupHasActiveRoute(group: NavigationGroup, pathname: string) {
 }
 
 export function Sidebar({ pathname, open, onNavigate }: { pathname: string; open: boolean; onNavigate: () => void }) {
-  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>(() => Object.fromEntries(
+    navigationGroups.map((group) => [group.label, group.label !== "Route 53" && !groupHasActiveRoute(group, pathname)]),
+  ));
   return <>
     {open ? <button className="sidebar-backdrop" type="button" aria-label="Close navigation" onClick={onNavigate} /> : null}
     <aside className={`console-sidebar${open ? " sidebar-open" : ""}`} aria-label="Route 53 navigation">

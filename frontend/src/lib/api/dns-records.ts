@@ -1,4 +1,4 @@
-import { apiRequest } from "./client";
+import { ApiError, apiRequest } from "./client";
 
 export const DNS_RECORD_TYPES = ["A", "AAAA", "CNAME", "TXT", "MX", "NS", "PTR", "SRV", "CAA"] as const;
 export type DnsRecordType = typeof DNS_RECORD_TYPES[number];
@@ -27,6 +27,13 @@ export function createDnsRecords(zoneId: string, records: DnsRecordInput[]): Pro
   return apiRequest<DnsRecord[]>(`/hosted-zones/${encodeURIComponent(zoneId)}/records/bulk`, {
     method: "POST",
     body: JSON.stringify({ records }),
+  }).catch(async (cause: unknown) => {
+    // Older API instances may not have the atomic bulk route yet. Fall back to
+    // the original single-record endpoint so the create form remains usable.
+    if (!(cause instanceof ApiError) || cause.status !== 405) throw cause;
+    const created: DnsRecord[] = [];
+    for (const record of records) created.push(await createDnsRecord(zoneId, record));
+    return created;
   });
 }
 

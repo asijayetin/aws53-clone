@@ -11,6 +11,28 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const recordCount = useMemo(() => zones.reduce((total, zone) => total + zone.record_count, 0), [zones]);
+  const dashboardCards = [
+    {
+      title: "Hosted zones", value: loading ? "—" : zones.length.toLocaleString(), valueLabel: "zones in this account",
+      description: "Create zones and manage the DNS records that route traffic for your domains.", href: "/hosted-zones", action: "Manage hosted zones", connected: true,
+    },
+    {
+      title: "Traffic policies", value: "Mock section", valueLabel: "No API data",
+      description: "Traffic policies are represented as an assignment placeholder.", href: "/traffic-policies", action: "View traffic policies", connected: false,
+    },
+    {
+      title: "Health checks", value: "Mock section", valueLabel: "No API data",
+      description: "Health checks are represented as an assignment placeholder.", href: "/health-checks", action: "View health checks", connected: false,
+    },
+    {
+      title: "Resolver", value: "Mock section", valueLabel: "No API data",
+      description: "Open the Resolver section and its sample console pages.", href: "/resolver", action: "Open Resolver", connected: false,
+    },
+    {
+      title: "Profiles", value: "Mock section", valueLabel: "No API data",
+      description: "Profiles are shown as an assignment placeholder.", href: "/profiles", action: "View profiles", connected: false,
+    },
+  ];
 
   useEffect(() => {
     let active = true;
@@ -23,12 +45,13 @@ export default function DashboardPage() {
   return <>
     <PageHeader title="Route 53 dashboard" description="Monitor your hosted zones and DNS records, and open the tools you use most." />
     <section className="dashboard-feature-grid" aria-label="Route 53 service overview">
-      <article className="console-panel dashboard-feature-card"><h2>DNS management</h2><strong>{loading ? "—" : zones.length.toLocaleString()}</strong><Link href="/hosted-zones">Hosted zones</Link><span className="dashboard-feature-description">Create hosted zones and manage DNS records for your domains.</span><Link className="secondary-button" href="/hosted-zones">View hosted zones</Link></article>
-      <article className="console-panel dashboard-feature-card"><h2>Traffic management</h2><strong>0</strong><Link href="/traffic-policies/policy-records">Policy records</Link><span className="dashboard-feature-description">Review traffic policies and policy records in this mock account.</span><Link className="secondary-button" href="/traffic-policies">View traffic policies</Link></article>
-      <article className="console-panel dashboard-feature-card"><h2>Availability monitoring</h2><span className="dashboard-feature-description">Health checks monitor endpoints and help route queries to healthy resources.</span><Link className="secondary-button" href="/health-checks">View health checks</Link></article>
-      <article className="console-panel dashboard-feature-card"><h2>Domain registration</h2><span className="dashboard-feature-description">Review registered domains and pending registration requests.</span><Link className="secondary-button" href="/domains/registered">View registered domains</Link></article>
-      <article className="console-panel dashboard-feature-card"><h2>Readiness check</h2><strong>0</strong><Link href="/health-checks">Readiness checks</Link><span className="dashboard-feature-description">Readiness checks are shown as a mock section for this assignment.</span></article>
-      <article className="console-panel dashboard-feature-card"><h2>Routing control</h2><strong>0</strong><Link href="/traffic-policies">Control panels</Link><span className="dashboard-feature-description">Routing control resources are not configured in the sample account.</span></article>
+      {dashboardCards.map((card) => <article className="console-panel dashboard-feature-card" key={card.title}>
+        <h2>{card.title}</h2>
+        <strong className={card.connected ? "dashboard-card-value" : "dashboard-card-placeholder"}>{card.value}</strong>
+        <span className="dashboard-card-value-label">{card.valueLabel}</span>
+        <span className="dashboard-feature-description">{card.description}</span>
+        <Link className="secondary-button dashboard-card-action" href={card.href}>{card.action}</Link>
+      </article>)}
     </section>
 
     <section className="dashboard-quick-counts" aria-label="DNS resource counts">
